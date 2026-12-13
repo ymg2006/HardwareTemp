@@ -1,3 +1,3 @@
 // Hardware Monitor live snapshot placeholder.
-// 扩展运行后会用真实 PawnIO/LHM 采样覆盖本文件。
+// The running extension replaces this file with real PawnIO/LHM samples.
 window.__HW_LIVE__ = null;

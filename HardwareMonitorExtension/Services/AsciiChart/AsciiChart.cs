@@ -1,6 +1,7 @@
 ﻿﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Globalization;
 using System.Text;
 
 namespace AsciiChart.Sharp
@@ -15,12 +16,12 @@ namespace AsciiChart.Sharp
         /// <param name="series">The series to plot.</param>
         /// <param name="options">The plot options.</param>
         /// <returns>The ASCII Chart.</returns>
-        public static string Plot(IEnumerable<double> series, Options options = null)
+        public static string Plot(IEnumerable<double> series, Options? options = null)
         {
             return Plot(new[] { series }, options);
         }
 
-        public static string Plot(IEnumerable<IEnumerable<double>> data, Options options = null)
+        public static string Plot(IEnumerable<IEnumerable<double>> data, Options? options = null)
         {
             options = options ?? new Options();
 
@@ -142,7 +143,7 @@ namespace AsciiChart.Sharp
             return array;
         }
 
-        static IReadOnlyList<AxisLabel> GetYAxisLabels(double max, double range, double rows, Options options)
+        static List<AxisLabel> GetYAxisLabels(double max, double range, double rows, Options options)
         {
             var yAxisTicks = GetYAxisTicks(max, range, rows);
             var labels = yAxisTicks.Select(tick => new AxisLabel(tick, options.AxisLabelFormat)).ToList();
@@ -156,7 +157,7 @@ namespace AsciiChart.Sharp
             return labels;
         }
 
-        static IEnumerable<double> GetYAxisTicks(double max, double range, double rows)
+        static List<double> GetYAxisTicks(double max, double range, double rows)
         {
             var numberOfTicks = rows + 1;
             var yTicks = new List<double>();
@@ -168,7 +169,7 @@ namespace AsciiChart.Sharp
             return yTicks;
         }
 
-        static void ApplyYAxisLabels(IReadOnlyList<string[]> resultArray, IReadOnlyList<AnsiColor[]> colorArray, IReadOnlyList<AxisLabel> yAxisLabels, int columnIndexOfFirstDataPoint, Options options)
+        static void ApplyYAxisLabels(string[][] resultArray, AnsiColor[][] colorArray, IReadOnlyList<AxisLabel> yAxisLabels, int columnIndexOfFirstDataPoint, Options options)
         {
             for (var i = 0; i < yAxisLabels.Count; i++)
             {
@@ -179,10 +180,10 @@ namespace AsciiChart.Sharp
             }
         }
 
-        static string ToString(IReadOnlyList<string[]> resultArray, IReadOnlyList<AnsiColor[]> colorArray)
+        static string ToString(string[][] resultArray, AnsiColor[][] colorArray)
         {
             var builder = new StringBuilder();
-            for (var y = 0; y < resultArray.Count; y++)
+            for (var y = 0; y < resultArray.Length; y++)
             {
                 var prev = AnsiColor.Default;
                 for (var x = 0; x < resultArray[y].Length; x++)
@@ -197,7 +198,7 @@ namespace AsciiChart.Sharp
                     builder.Append(resultArray[y][x]);
                 }
 
-                if (y < resultArray.Count - 1)
+                if (y < resultArray.Length - 1)
                 {
                     builder.Append(Environment.NewLine);
                 }
@@ -234,7 +235,7 @@ namespace AsciiChart.Sharp
             return ($"\x1b[38;5;{(byte)color}m");
         }
 
-        class AxisLabel
+        sealed class AxisLabel
         {
             readonly string _format;
 
@@ -246,7 +247,7 @@ namespace AsciiChart.Sharp
 
             public double Value { get; }
             public int LeftPad { get; set; }
-            public string Label => Value.ToString(_format).PadLeft(LeftPad);
+            public string Label => Value.ToString(_format, CultureInfo.CurrentCulture).PadLeft(LeftPad);
         }
     }
 }

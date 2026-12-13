@@ -7,9 +7,9 @@ using Microsoft.CommandPalette.Extensions.Toolkit;
 namespace HardwareMonitorExtension.Pages;
 
 /// <summary>
-/// 主列表。
-/// 刷新策略：定时器只原地改 Title/Subtitle/Icon，不 RaiseItemsChanged，
-/// 以免右键菜单/列表滚动位置被重置。
+/// Main sensor list.
+/// Update Title, Subtitle and Icon in place on each timer tick; raise item changes only for structural updates
+/// to preserve context menus and the scroll position.
 /// </summary>
 internal sealed partial class SensorsListPage : ListPage
 {
@@ -39,11 +39,16 @@ internal sealed partial class SensorsListPage : ListPage
     {
         if (_hooked) return;
         _hooked = true;
+        _hub.Visibility.Changed += (_, _) =>
+        {
+            _structureDirty = true;
+            RaiseItemsChanged();
+        };
         _hub.SnapshotUpdated += (_, _) =>
         {
             try
             {
-                // 仅在结构变化（传感器集合/紧凑切换/固定数变化）时才重建列表
+                // Rebuild only when the sensor set, layout or pin count changes.
                 if (_structureDirty)
                 {
                     _structureDirty = false;
@@ -67,7 +72,7 @@ internal sealed partial class SensorsListPage : ListPage
     {
         EnsureHubHook();
         var snap = _hub.Snapshot;
-        var sensors = FilterForLayout(snap.Sensors, _compact).ToList();
+        var sensors = FilterForLayout(_hub.Visibility.Filter(SensorView.CommandPalette, snap.Sensors), _compact).ToList();
         var list = new List<IListItem>(sensors.Count + 1);
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -79,7 +84,7 @@ internal sealed partial class SensorsListPage : ListPage
             list.Add(item);
         }
 
-        // 去掉已消失的
+        // Remove items for sensors that are no longer displayed.
         foreach (var key in _itemsBySensor.Keys.Where(k => !seen.Contains(k)).ToList())
         {
             _itemsBySensor.Remove(key);
@@ -95,11 +100,19 @@ internal sealed partial class SensorsListPage : ListPage
 
     private void MutateInPlace(SensorSnapshot snap)
     {
-        foreach (var sensor in snap.Sensors)
+        var visible = _hub.Visibility.Filter(SensorView.CommandPalette, snap.Sensors);
+        if (visible.Count != _itemsBySensor.Count)
+        {
+            _structureDirty = true;
+            RaiseItemsChanged();
+            return;
+        }
+        foreach (var sensor in visible)
         {
             if (!_itemsBySensor.TryGetValue(sensor.Id, out var item))
             {
                 _structureDirty = true;
+                RaiseItemsChanged();
                 return;
             }
 
@@ -116,7 +129,7 @@ internal sealed partial class SensorsListPage : ListPage
         if (!compact)
             return sensors;
 
-        // Compact：每组温度尽量 3 条 + 负载 + 功率；绝不丢掉 CPU 温度
+        // Compact prioritizes up to three temperatures, load and power per group, then includes every remaining visible metric.
         var result = new List<SensorReading>();
         foreach (var g in new[] { "处理器", "显卡", "存储", "主板", "内存", "电池", "网络", "其他" })
         {
@@ -128,11 +141,11 @@ internal sealed partial class SensorsListPage : ListPage
             if (power is not null) result.Add(power);
         }
 
-        // 若过滤后没有处理器温度，退回包含全部处理器温度
+        // If no CPU temperature was selected, include every visible CPU temperature.
         if (!result.Any(s => s.Group == "处理器" && s.Kind == SensorKind.Temperature))
             result.InsertRange(0, sensors.Where(s => s.Group == "处理器" && s.Kind == SensorKind.Temperature));
 
-        // 其它分组漏网项：附加 Other/风扇等，避免丢指标
+        // Append remaining visible sensors, including Other and fan readings.
         foreach (var s in sensors)
         {
             if (!result.Exists(r => r.Id == s.Id))
@@ -147,7 +160,7 @@ internal sealed partial class SensorsListPage : ListPage
         if (_itemsBySensor.TryGetValue(id, out var existing))
             return existing;
 
-        // MoreCommands 只在创建时挂一次，避免每秒重建导致右键菜单位置丢失
+        // Attach MoreCommands only when creating an item to preserve context menu position across updates.
         var item = new ListItem(new SensorChartPage(_hub, id))
         {
             MoreCommands = BuildMoreCommands(id),
@@ -158,7 +171,7 @@ internal sealed partial class SensorsListPage : ListPage
 
     private void ApplyItem(ListItem item, SensorReading sensor, bool stale)
     {
-        // 数值 Title（短）+ 名称 Subtitle，长 Identifier 不会挤掉读数
+        // Show the short value in Title and the name in Subtitle so long identifiers cannot crowd out readings.
         item.Title = sensor.FormatListTitle();
         item.Subtitle = stale
             ? $"{sensor.ShortLabel} · {sensor.Name} · 可能过期"
@@ -167,7 +180,7 @@ internal sealed partial class SensorsListPage : ListPage
         var nextIcon = IconKey(sensor);
         if (_lastTitle.TryGetValue(sensor.Id, out var prev) && prev == nextIcon)
         {
-            // icon 不变则不写，减少属性通知
+            // Avoid assigning an unchanged icon to reduce property notifications.
         }
         else
         {
@@ -217,12 +230,13 @@ internal sealed partial class SensorsListPage : ListPage
 
     private void UpdateFooter(SensorSnapshot snap)
     {
-        var peak = snap.PeakTemperatureC;
+        var visible = _hub.Visibility.Filter(SensorView.CommandPalette, snap.Sensors);
+        var peak = visible.Where(s => s.Kind == SensorKind.Temperature).Select(s => s.Value).DefaultIfEmpty(0).Max();
         var level = ThresholdPolicy.Classify(peak);
         var pinCount = _hub.Pinned?.Ids.Count ?? 0;
-        var tempCount = snap.Sensors.Count(s => s.Kind == SensorKind.Temperature);
+        var tempCount = visible.Count(s => s.Kind == SensorKind.Temperature);
 
-        _footerItem.Title = $"{snap.Sensors.Count} 项 · 温度 {tempCount} · 已固定 {pinCount} · 峰值 {Math.Round(peak)}°C{ThresholdPolicy.Marker(level)}";
+        _footerItem.Title = $"{visible.Count} 项 · 温度 {tempCount} · 已固定 {pinCount} · 峰值 {Math.Round(peak)}°C{ThresholdPolicy.Marker(level)}";
         _footerItem.Subtitle = $"{_hub.BackendLabel} · {snap.Timestamp:HH:mm:ss}";
         _footerItem.Icon = new IconInfo("↻");
     }

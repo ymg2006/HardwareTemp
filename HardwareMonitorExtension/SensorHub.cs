@@ -5,7 +5,7 @@ using HardwareMonitorExtension.Services;
 namespace HardwareMonitorExtension;
 
 /// <summary>
-/// 进程内单例采样枢纽：列表页、图表页、Dock 带共享快照 / 历史 / 固定列表。
+/// Process-wide sampling hub sharing snapshots, history and pins across the list, chart and Dock.
 /// </summary>
 public sealed partial class SensorHub : IDisposable
 {
@@ -30,6 +30,7 @@ public sealed partial class SensorHub : IDisposable
 
     public HistoryStore History => _service.History;
     public PinnedSensorStore Pinned { get; private set; } = null!;
+    public SensorVisibilityStore Visibility { get; private set; } = null!;
     public string BackendLabel => _service.BackendLabel;
 
     public bool MergeLoadInDock { get; set; } = true;
@@ -37,6 +38,16 @@ public sealed partial class SensorHub : IDisposable
     public void ConfigurePins(string pinsPath)
     {
         Pinned = new PinnedSensorStore(pinsPath);
+    }
+
+    public void ConfigureVisibility(string path)
+    {
+        Visibility = new SensorVisibilityStore(path);
+        Visibility.Changed += (_, _) =>
+        {
+            LiveSnapshotWriter.Write(Snapshot, History, Visibility, force: true);
+            SnapshotUpdated?.Invoke(this, EventArgs.Empty);
+        };
     }
 
     public void SetIntervalMs(int ms)
@@ -60,6 +71,7 @@ public sealed partial class SensorHub : IDisposable
             {
                 var snap = await _service.SampleAsync(ct).ConfigureAwait(false);
                 lock (_gate) _snap = snap;
+                Visibility.Discover(snap.Sensors);
 
                 if (!_defaultsApplied && Pinned is not null)
                 {
@@ -67,8 +79,8 @@ public sealed partial class SensorHub : IDisposable
                     Pinned.EnsureDefaults(snap.Sensors);
                 }
 
-                // live-data.js 仅在看板活跃时写入（见 LiveSnapshotWriter.IsDashboardActive）
-                LiveSnapshotWriter.Write(snap, History);
+                // Write live-data.js only while the dashboard is active; see LiveSnapshotWriter.IsDashboardActive.
+                LiveSnapshotWriter.Write(snap, History, Visibility);
 
                 SnapshotUpdated?.Invoke(this, EventArgs.Empty);
             }

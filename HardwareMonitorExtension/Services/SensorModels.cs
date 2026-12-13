@@ -27,9 +27,11 @@ public enum SensorKind
     Noise,
     TimeSpan,
     Other,
+    Current,
+    Throughput,
 }
 
-/// <summary>统一读数模型。Id 使用 LHM Identifier，保证固定项跨刷新稳定。</summary>
+/// <summary>Shared reading model. LHM identifiers keep pinned readings stable across refreshes.</summary>
 public sealed record SensorReading(
     string Id,
     string Group,
@@ -42,6 +44,12 @@ public sealed record SensorReading(
     string ShortLabel,
     string? MergedLoadText = null)
 {
+    public HardwareCategory Category { get; init; } = Id.StartsWith("acpi:", StringComparison.Ordinal)
+        ? HardwareCategory.Motherboard
+        : Id is "perf:cpu-total" or "helper:cpu-tctl" or "est:cpu-ppt" ? HardwareCategory.CPU : HardwareCategory.Other;
+    public string HardwareId { get; init; } = Id.StartsWith("acpi:", StringComparison.Ordinal) ? Id
+        : Id is "perf:cpu-total" or "helper:cpu-tctl" or "est:cpu-ppt" ? "system:cpu" : Id;
+    public string? MergedLoadSensorId { get; init; }
     public double? TemperatureC => Kind == SensorKind.Temperature ? Value : null;
     public double? LoadPercent => Kind == SensorKind.Load ? Value : null;
 
@@ -54,6 +62,8 @@ public sealed record SensorReading(
         SensorKind.Fan => $"{Math.Round(Value)}R",
         SensorKind.Data => $"{Value:0.#}",
         SensorKind.Voltage => $"{Value:0.##}V",
+        SensorKind.Current => $"{Value:0.##}A",
+        SensorKind.Throughput => $"{Value:0.#}B/s",
         SensorKind.Level => $"{Math.Round(Value)}%",
         SensorKind.Flow => $"{Value:0.#}L",
         SensorKind.Control => $"{Math.Round(Value)}%",
@@ -64,7 +74,7 @@ public sealed record SensorReading(
         _ => $"{Value:0.##}",
     };
 
-    /// <summary>列表标题：数值优先、固定宽度右对齐风格，名称在副标题。</summary>
+    /// <summary>List title: a short value; show the sensor name in the subtitle.</summary>
     public string FormatListTitle()
     {
         var marker = Kind == SensorKind.Temperature
@@ -73,7 +83,7 @@ public sealed record SensorReading(
         return $"{DisplayValue}{marker}";
     }
 
-    /// <summary>Dock 标题：只放关键数值（±占用），避免长名称截断。</summary>
+    /// <summary>Dock title: keep the value and optional load percentage short to avoid truncation.</summary>
     public string FormatDockTitle(bool mergeLoad)
     {
         var marker = Kind == SensorKind.Temperature
@@ -83,7 +93,7 @@ public sealed record SensorReading(
         return $"{DisplayValue}{load}{marker}";
     }
 
-    /// <summary>Dock Compact 隐藏副标题时，加 1–2 字分组前缀。</summary>
+    /// <summary>Add a short group prefix when Dock Compact hides the subtitle.</summary>
     public string FormatDockCompactTitle(bool mergeLoad)
     {
         var prefix = Group switch
@@ -143,7 +153,7 @@ public static class ThresholdPolicy
     public static bool IsAlert(HeatLevel level) => level is HeatLevel.Hot or HeatLevel.Critical;
 }
 
-/// <summary>按传感器 Id 的历史环缓冲（内存，不落盘）。</summary>
+/// <summary>In-memory history ring buffers keyed by sensor ID; never written to disk.</summary>
 public sealed class HistoryStore
 {
     private readonly object _gate = new();

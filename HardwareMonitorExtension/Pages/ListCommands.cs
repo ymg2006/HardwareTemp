@@ -6,7 +6,7 @@ using Microsoft.CommandPalette.Extensions.Toolkit;
 
 namespace HardwareMonitorExtension.Pages;
 
-/// <summary>在列表页上下文菜单中切换 Compact / Default 密度。</summary>
+/// <summary>Switch between Compact and Default density from the list context menu.</summary>
 internal sealed partial class ToggleCompactCommand : InvokableCommand
 {
     private readonly SensorsListPage _page;
@@ -25,7 +25,7 @@ internal sealed partial class ToggleCompactCommand : InvokableCommand
     }
 }
 
-/// <summary>切换固定到快捷栏。</summary>
+/// <summary>Toggle whether a sensor is pinned to the Dock.</summary>
 internal sealed partial class TogglePinSensorCommand : InvokableCommand
 {
     private readonly SensorHub _hub;
@@ -46,7 +46,7 @@ internal sealed partial class TogglePinSensorCommand : InvokableCommand
     }
 }
 
-/// <summary>一键打开浏览器看板（独立 index.html）。</summary>
+/// <summary>Open the standalone index.html dashboard in the browser.</summary>
 internal sealed partial class OpenDashboardCommand : InvokableCommand
 {
     public OpenDashboardCommand()
@@ -62,7 +62,7 @@ internal sealed partial class OpenDashboardCommand : InvokableCommand
     }
 }
 
-/// <summary>安装登录计划任务：之后开机自动采样，无需再点 UAC。</summary>
+/// <summary>Install a logon sampling task so later starts do not need another UAC prompt.</summary>
 internal sealed partial class StartElevatedTempHelperCommand : InvokableCommand
 {
     public StartElevatedTempHelperCommand()

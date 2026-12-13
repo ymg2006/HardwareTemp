@@ -1,4 +1,4 @@
-// Copyright (c) HardwareMonitor. MIT license.
+﻿// Copyright (c) HardwareMonitor. MIT license.
 
 using System.Diagnostics;
 using System.Management;
@@ -7,9 +7,9 @@ using LibreHardwareMonitor.Hardware;
 namespace HardwareMonitorExtension.Services;
 
 /// <summary>
-/// 全量枚举 LibreHardwareMonitor 传感器（CPU/GPU/存储/主板等）。
-/// 说明：PawnIO 在普通权限下设备 ACL 拒绝访问（实测 0x80070005），
-/// CPU 真实温度改由 SYSTEM 助手（TempHelperServer）提供，见 MergeElevatedCpuTemp。
+/// Enumerate all LibreHardwareMonitor sensors, including CPU, GPU, storage and motherboard metrics.
+/// PawnIO device ACLs can deny normal-user access with 0x80070005.
+/// The SYSTEM TempHelperServer supplies CPU temperatures in that case; see MergeElevatedCpuTemp.
 /// </summary>
 public sealed partial class SensorService : IDisposable
 {
@@ -19,6 +19,8 @@ public sealed partial class SensorService : IDisposable
     private string _backendLabel = "初始化中";
     private bool _disposed;
     private int _sampleFailures;
+    private ManagementEventWatcher? _deviceWatcher;
+    private int _topologyChanged;
 
     public string BackendLabel => _backendLabel;
     public HistoryStore History { get; } = new(180);
@@ -31,10 +33,30 @@ public sealed partial class SensorService : IDisposable
             if (_disposed) return;
             _lhmReady = TryOpenLibreHardwareMonitor();
             _backendLabel = BuildBackendLabel(_lhmReady);
+            StartDeviceNotifications();
         }
         finally
         {
             _gate.Release();
+        }
+    }
+
+    private void StartDeviceNotifications()
+    {
+        if (_deviceWatcher is not null) return;
+        var watcher = new ManagementEventWatcher(new WqlEventQuery(
+            "SELECT * FROM Win32_DeviceChangeEvent WHERE EventType = 2 OR EventType = 3"));
+        try
+        {
+            // Coalesce arrival/removal bursts; reopen on the existing sampling loop, under its gate.
+            watcher.EventArrived += (_, _) => Interlocked.Exchange(ref _topologyChanged, 1);
+            watcher.Start();
+            _deviceWatcher = watcher;
+        }
+        catch (Exception ex) when (ex is ManagementException or System.Runtime.InteropServices.COMException or UnauthorizedAccessException)
+        {
+            watcher.Dispose();
+            // LHM still discovers sensors through its normal hardware collections.
         }
     }
 
@@ -60,7 +82,7 @@ public sealed partial class SensorService : IDisposable
                 IsStorageEnabled = true,
                 IsMotherboardEnabled = true,
                 IsMemoryEnabled = true,
-                IsNetworkEnabled = false,
+                IsNetworkEnabled = true,
                 IsBatteryEnabled = true,
             };
             _computer.Open();
@@ -78,8 +100,13 @@ public sealed partial class SensorService : IDisposable
         await _gate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            IReadOnlyList<SensorReading> readings;
+            List<SensorReading> readings;
             var stale = false;
+            if (Interlocked.Exchange(ref _topologyChanged, 0) != 0)
+            {
+                _lhmReady = TryOpenLibreHardwareMonitor();
+                _backendLabel = BuildBackendLabel(_lhmReady);
+            }
 
             if (_lhmReady && _computer is not null)
             {
@@ -93,7 +120,7 @@ public sealed partial class SensorService : IDisposable
                     _sampleFailures++;
                     if (_sampleFailures >= 3)
                     {
-                        // 驱动异常时尝试重开
+                        // Reopen the hardware backend after repeated driver failures.
                         _lhmReady = TryOpenLibreHardwareMonitor();
                         _sampleFailures = 0;
                     }
@@ -131,14 +158,14 @@ public sealed partial class SensorService : IDisposable
         }
     }
 
-    private IReadOnlyList<SensorReading> SampleFromLibreHardwareMonitor()
+    private List<SensorReading> SampleFromLibreHardwareMonitor()
     {
         var list = new List<SensorReading>();
         if (_computer is null) return list;
 
         foreach (var hardware in EnumerateHardware(_computer))
         {
-            // 多数功率/电流传感器在第二次 Update 后才有值（MSR 采样差分）
+            // Many power/current sensors need a second Update to obtain differential MSR samples.
             hardware.Update();
             foreach (var sub in hardware.SubHardware)
                 sub.Update();
@@ -152,15 +179,15 @@ public sealed partial class SensorService : IDisposable
                 if (float.IsNaN(v) || float.IsInfinity(v)) continue;
 
                 var kind = MapKind(sensor.SensorType);
-                // 保留全部有限读数（含 Other）；温度仅丢弃明显非法值
+                // Keep all finite readings, including Other; reject only clearly invalid temperatures.
                 if (kind == SensorKind.Temperature && (v < -50 || v > 200))
                     continue;
 
                 var group = MapGroup(hardware);
                 var shortLabel = ShortLabel(hardware, sensor);
                 string? mergedLoad = null;
-                if (kind == SensorKind.Temperature && loads.TryGetValue("total", out var total))
-                    mergedLoad = $"{Math.Round(total)}%";
+                if (kind == SensorKind.Temperature && loads is { } total)
+                    mergedLoad = $"{Math.Round(total.Value)}%";
 
                 list.Add(new SensorReading(
                     Id: sensor.Identifier.ToString(),
@@ -172,11 +199,16 @@ public sealed partial class SensorService : IDisposable
                     Unit: UnitOf(kind, sensor),
                     HardwareName: hardware.Name,
                     ShortLabel: shortLabel,
-                    MergedLoadText: mergedLoad));
+                    MergedLoadText: mergedLoad)
+                {
+                    HardwareId = hardware.Identifier.ToString(),
+                    Category = MapCategory(hardware),
+                    MergedLoadSensorId = kind == SensorKind.Temperature ? loads?.Id : null,
+                });
             }
         }
 
-        // CPU 占用兜底（若 LHM 未给出）
+        // Provide CPU load through the performance counter when LHM has no reading.
         if (!list.Any(s => s.Kind == SensorKind.Load && s.Group == "处理器"))
         {
             var cpuLoad = TryReadCpuCounter();
@@ -196,9 +228,9 @@ public sealed partial class SensorService : IDisposable
             }
         }
 
-        // CPU 功率：驱动未提供或长期为 0 时，用 load×TDP 模型估算，避免界面一直 0W
+        // Estimate CPU power from load and TDP when the driver supplies no usable power reading.
         FixupCpuPower(list);
-        // CPU 温度：LHM/PawnIO 普通权限为 0 时，合并登录任务助手写入的真实 Tctl
+        // Merge the helper CPU Tctl reading when normal-user LHM/PawnIO cannot supply it.
         MergeElevatedCpuTemp(list);
 
         return Sort(list);
@@ -210,8 +242,8 @@ public sealed partial class SensorService : IDisposable
 
         if (elevated is null or < 1 or > 150)
         {
-            // 修复点：无助手数据时，普通权限下 CPU 温度常读出 0（AMD SMN 需内核驱动），
-            // 直接丢弃无效读数，避免界面显示误导性的 0°C。
+            // Without helper data, normal-user AMD temperature readings can be zero because SMN access needs a kernel driver.
+            // Discard those invalid readings to avoid displaying a misleading 0 degrees Celsius.
             list.RemoveAll(s =>
                 s.Kind == SensorKind.Temperature &&
                 s.Group == "处理器" &&
@@ -219,7 +251,7 @@ public sealed partial class SensorService : IDisposable
             return;
         }
 
-        // 替换优先级：封装/Tctl/Tdie > 第一个 CPU 温度项 > 新增
+        // Prefer Package/Tctl/Tdie, then the first CPU temperature, otherwise add a new reading.
         var idx = list.FindIndex(s =>
             s.Kind == SensorKind.Temperature && s.Group == "处理器" &&
             (s.Name.Contains("Package", StringComparison.OrdinalIgnoreCase) ||
@@ -269,7 +301,7 @@ public sealed partial class SensorService : IDisposable
 
         if (cpuPower.Count > 0)
         {
-            // 用估算值替换全 0 的功率项
+            // Replace unusable zero power readings with the estimate.
             for (var i = 0; i < list.Count; i++)
             {
                 if (list[i].Kind == SensorKind.Power && list[i].Group == "处理器" && list[i].Value <= 0.5)
@@ -310,24 +342,23 @@ public sealed partial class SensorService : IDisposable
         }
     }
 
-    private static Dictionary<string, double> CollectLoads(IHardware hardware)
+    private static (double Value, string Id)? CollectLoads(IHardware hardware)
     {
-        var map = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+        (double Value, string Id)? total = null;
         foreach (var s in hardware.Sensors)
         {
-            if (s.SensorType != SensorType.Load || !s.Value.HasValue || float.IsNaN(s.Value.Value))
+            if (s.SensorType != SensorType.Load || !s.Value.HasValue || !float.IsFinite(s.Value.Value))
                 continue;
             var name = s.Name;
-            map[name] = s.Value.Value;
             if (name.Contains("Total", StringComparison.OrdinalIgnoreCase) ||
                 name.Equals("GPU", StringComparison.OrdinalIgnoreCase) ||
                 name.Equals("Memory", StringComparison.OrdinalIgnoreCase))
             {
-                map["total"] = s.Value.Value;
+                total = (s.Value.Value, s.Identifier.ToString());
             }
         }
 
-        return map;
+        return total;
     }
 
     private static SensorKind MapKind(SensorType type) => type switch
@@ -337,7 +368,9 @@ public sealed partial class SensorService : IDisposable
         SensorType.Clock => SensorKind.Clock,
         SensorType.Power => SensorKind.Power,
         SensorType.Fan => SensorKind.Fan,
-        SensorType.Throughput or SensorType.Data => SensorKind.Data,
+        SensorType.Throughput => SensorKind.Throughput,
+        SensorType.Data or SensorType.SmallData => SensorKind.Data,
+        SensorType.Current => SensorKind.Current,
         SensorType.Voltage => SensorKind.Voltage,
         SensorType.Level => SensorKind.Level,
         SensorType.Flow => SensorKind.Flow,
@@ -358,6 +391,8 @@ public sealed partial class SensorService : IDisposable
         SensorKind.Fan => "RPM",
         SensorKind.Data => sensor?.Name.Contains("Total", StringComparison.OrdinalIgnoreCase) == true ? "MB" : "MB/s",
         SensorKind.Voltage => "V",
+        SensorKind.Current => "A",
+        SensorKind.Throughput => "B/s",
         SensorKind.Level => "%",
         SensorKind.Flow => "L/h",
         SensorKind.Control => "%",
@@ -366,6 +401,18 @@ public sealed partial class SensorService : IDisposable
         SensorKind.Noise => "dBA",
         SensorKind.TimeSpan => "s",
         _ => string.Empty,
+    };
+
+    private static HardwareCategory MapCategory(IHardware hardware) => hardware.HardwareType switch
+    {
+        HardwareType.Cpu => HardwareCategory.CPU,
+        HardwareType.GpuNvidia or HardwareType.GpuAmd or HardwareType.GpuIntel => HardwareCategory.GPU,
+        HardwareType.Storage => HardwareCategory.Storage,
+        HardwareType.Motherboard or HardwareType.SuperIO => HardwareCategory.Motherboard,
+        HardwareType.Memory => HardwareCategory.Memory,
+        HardwareType.Battery => HardwareCategory.Battery,
+        HardwareType.Network => HardwareCategory.Network,
+        _ => hardware.Parent is null ? HardwareCategory.Other : MapCategory(hardware.Parent),
     };
 
     private static string MapGroup(IHardware hardware) => hardware.HardwareType switch
@@ -429,7 +476,7 @@ public sealed partial class SensorService : IDisposable
         }
     }
 
-    private IReadOnlyList<SensorReading> SampleFallback()
+    private static List<SensorReading> SampleFallback()
     {
         var list = new List<SensorReading>();
         try
@@ -439,7 +486,7 @@ public sealed partial class SensorService : IDisposable
                 "SELECT InstanceName, CurrentTemperature FROM MSAcpi_ThermalZoneTemperature");
             foreach (ManagementObject obj in searcher.Get())
             {
-                var raw = Convert.ToDouble(obj["CurrentTemperature"]);
+                var raw = Convert.ToDouble(obj["CurrentTemperature"], System.Globalization.CultureInfo.InvariantCulture);
                 var c = raw / 10.0 - 273.15;
                 if (c is < -50 or > 200) continue;
                 var name = obj["InstanceName"]?.ToString() ?? "ACPI";
@@ -495,7 +542,7 @@ public sealed partial class SensorService : IDisposable
         return list;
     }
 
-    /// <summary>优先温度、负载，再按组与名称。</summary>
+    /// <summary>Sort by temperature, load, then hardware group and name.</summary>
     private static List<SensorReading> Sort(List<SensorReading> list)
     {
         static int KindRank(SensorKind k) => k switch
@@ -529,6 +576,7 @@ public sealed partial class SensorService : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
+        _deviceWatcher?.Dispose();
         try
         {
             _computer?.Close();

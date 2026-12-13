@@ -1,110 +1,128 @@
-# HardwareMonitorExtension — PowerToys 命令面板扩展
+# HardwareMonitorExtension — PowerToys Command Palette extension
 
-通过 **PawnIO / LibreHardwareMonitor** 读取 CPU、GPU、磁盘温度与占用，支持：
+Read hardware metrics through **PawnIO / LibreHardwareMonitor**, with live Command Palette readings, pinned Dock widgets, an offline web dashboard, temperature alerts and 180-point in-memory sensor history.
 
-- 命令面板顶级命令 + **Dock 快捷栏温度带**（`GetDockBands`）
-- Compact / Default 双密度布局（Title 自包含温度，Dock Compact 隐藏 Subtitle 仍可读）
-- 定期刷新 + 高温着色标记（`⚠` / `▲` / `🔥`）
-- 温度历史：Markdown 迷你折线（180 点内存环缓冲）
+## Requirements
 
-文档依据：
-
-- [扩展工作原理](https://learn.microsoft.com/zh-cn/windows/powertoys/command-palette/extensibility-overview)
-- [扩展开发](https://learn.microsoft.com/zh-cn/windows/powertoys/command-palette/extension-development)
-- [创建扩展](https://learn.microsoft.com/zh-cn/windows/powertoys/command-palette/creating-an-extension)
-- [添加命令](https://learn.microsoft.com/zh-cn/windows/powertoys/command-palette/adding-commands)
-- [发布扩展](https://learn.microsoft.com/zh-cn/windows/powertoys/command-palette/publish-extension)
-
-## 本机依赖
-
-| 组件 | 路径/说明 |
+| Component | Requirement |
 | --- | --- |
-| PawnIO | `C:\Program Files\PawnIO`（`PawnIOLib.dll`） |
-| PowerToys | 需启用 Command Palette（Win+Alt+Space） |
-| .NET SDK | 与官方模板一致：`net10.0-windows10.0.26100.0` |
-| VS | WinUI / Windows App SDK 工作负载，开发者模式开启 |
+| PowerToys | Command Palette enabled; default shortcut: Win+Alt+Space |
+| .NET SDK | .NET 11; target: `net11.0-windows10.0.26100.0` |
+| Windows SDK | 10.0.26100, including signing tools and the UAP platform for packaging |
+| Visual Studio | Windows application development tools; Developer Mode for loose package registration |
+| PawnIO | Installed under `C:\Program Files\PawnIO` when needed by the hardware backend |
+| Inno Setup | Version 6, for building the EXE installer |
 
-## 工程结构（对齐官方模板）
+The optional SYSTEM helper supplies CPU temperatures when normal-user driver access is unavailable.
 
-```
-HardwareMonitorExtension/
+## Project structure
+
+```text
+HardwareMonitorCmdPal/
 ├─ Directory.Build.props
 ├─ Directory.Packages.props
-├─ nuget.config
 ├─ HardwareMonitorExtension.sln
-└─ HardwareMonitorExtension/
-   ├─ HardwareMonitorExtension.csproj
-   ├─ app.manifest
-   ├─ Package.appxmanifest          # com.microsoft.commandpalette + COM CLSID
-   ├─ Program.cs                    # -RegisterProcessAsComServer
-   ├─ HardwareMonitorExtension.cs   # IExtension + [Guid]
-   ├─ HardwareMonitorCommandsProvider.cs
-   ├─ SensorHub.cs
-   ├─ HardwareMonitorSettingsManager.cs
-   ├─ Assets/                       # StoreLogo 等
-   ├─ Services/
-   │  ├─ PawnIoLocator.cs           # 注册表定位 + P/Invoke
-   │  ├─ SensorModels.cs
-   │  └─ SensorService.cs           # LHM + PawnIO 探测 + ACPI 兜底
-   ├─ Pages/
-   │  ├─ SensorsListPage.cs         # ListPage + RaiseItemsChanged
-   │  └─ SensorHistoryPage.cs       # ContentPage + MarkdownContent
-   ├─ Dock/
-   │  └─ TemperatureDockBand.cs     # GetDockBands → 快捷栏
-   └─ Properties/PublishProfiles/
+├─ build-exe.ps1
+├─ verify.ps1
+├─ setup.iss
+├─ HardwareMonitorExtension/
+│  ├─ HardwareMonitorExtension.csproj
+│  ├─ Package.appxmanifest
+│  ├─ Program.cs
+│  ├─ HardwareMonitorExtension.cs
+│  ├─ HardwareMonitorCommandsProvider.cs
+│  ├─ HardwareMonitorSettingsManager.cs
+│  ├─ SensorHub.cs
+│  ├─ Assets/                       # Dashboard assets and icons
+│  ├─ Services/                     # Sampling, history, persistence and helper services
+│  ├─ Pages/                        # Sensor list, charts and visibility settings
+│  ├─ Dock/PinnedSensorsDockBand.cs
+│  └─ Properties/PublishProfiles/   # x64 and ARM64
+├─ tests/
+└─ docs/
 ```
 
-CLSID（三处一致）：`3F8A2C91-6B4E-4D2A-9C17-8E5F0A7B4D63`
+The extension CLSID must match its manifest registrations: `3F8A2C91-6B4E-4D2A-9C17-8E5F0A7B4D63`.
 
-## 安装（用户）
+## Install
 
-下载 Release 里的 `HardwareMonitorExtension-Setup-<版本>-x64.exe`，以管理员运行即可：
+Download `HardwareMonitorExtension-Setup-<version>-<architecture>.exe` from the release and run it as administrator. The installer imports the signing certificate into the machine's `TrustedPeople` store and registers the MSIX extension for the original user. Developer Mode is not required for this installation method.
 
-1. 安装器自动把签名证书导入本机 `TrustedPeople`
-2. 自动 `Add-AppxPackage` 注册 MSIX 扩展（**无需开发者模式**）
-3. 命令面板输入 `Reload` → 选择 **Reload Command Palette Extension**
-4. 打开「硬件监视器」；在 Dock 编辑或右键 → 将 **硬件温度** 固定到快捷栏
+In Command Palette, run **Reload Command Palette Extension**, then open the hardware monitor extension. Use the sensor context menu to pin readings to the Dock. Default and Compact layouts keep sensor values readable when Dock subtitles are hidden.
 
-卸载：控制面板卸载本程序时，会同步移除 MSIX 包与证书。
+Uninstalling through Windows removes the MSIX package and signing certificate.
 
-## 本地部署（开发）
+## Local development
 
-1. 用 Visual Studio 打开 `HardwareMonitorExtension.sln`
-2. 配置选 **Debug | x64**
-3. **生成 → 部署 HardwareMonitorExtension**（不要用 “Unpackaged” 运行）
-4. 命令面板输入 `Reload` → 选择 **Reload Command Palette Extension**
+Open `HardwareMonitorExtension.sln` in Visual Studio, select **Debug | x64**, then build and deploy the extension. Use the packaged deployment configuration. Reload Command Palette extensions after deployment.
 
-命令行（需 .NET 10 SDK + Windows SDK 10.0.26100）：
+For command-line development:
 
 ```powershell
 cd HardwareMonitorExtension
 dotnet build -c Debug -p:Platform=x64
-Add-AppxPackage -Register "bin\x64\Debug\net10.0-windows10.0.26100.0\win-x64\AppxManifest.xml"
-# 布局注册（-Register）不需签名，但需要开发者模式；仅 build 不会注册包
+Add-AppxPackage -Register "bin\x64\Debug\net11.0-windows10.0.26100.0\win-x64\AppxManifest.xml"
 ```
 
-## 构建安装器（维护者）
+Loose package registration does not require signing, but requires Developer Mode. Building alone does not register the package.
+
+## Build installers
+
+To build the x64 installer with Advanced Installer, without Inno Setup:
 
 ```powershell
-.\build-exe.ps1            # x64；加 -Platforms @("x64","arm64") 构建多架构
+.\build-advanced-installer.ps1
 ```
 
-脚本依次完成：确保自签名证书（`cert/HardwareMonitor.pfx`，Subject 必须与清单 Publisher `CN=HardwareMonitor` 一致，`*.pfx` 已 gitignore，勿提交仓库）→ 构建签名 MSIX → Inno Setup 编译安装器（输出到 `bin/Release/installer`）。安装器内嵌 msix + 证书公钥，装完自动注册。
+This builds the signed MSIX, prepares its public certificate and payload, then builds `HardwareMonitor.aip`. The setup EXE is written to `artifacts/AdvancedInstaller`. Open `HardwareMonitor.aip` in Advanced Installer to edit the installer. To prepare the files for a GUI build, use `./build-advanced-installer.ps1 -PrepareOnly`. PowerShell 7.4 or newer and an Advanced Installer edition supporting the project's custom actions are required.
 
-注意：MSIX 只认「包身份」里的 `Publisher` 与签名证书 Subject 完全匹配；换证书须同步改 `Package.appxmanifest`。
+The installer installs the public certificate into Local Machine TrustedPeople with elevation and registers the MSIX in the initiating user's context. Uninstall removes that user's extension package; major upgrades skip package removal to preserve preferences. The shared public certificate is retained on uninstall. See [Advanced Installer packaging](docs/advanced-installer.md) for details and verification limits.
 
-## 数据路径
+The existing Inno Setup build remains available:
 
-```
-PawnIOLib (已安装)
-   └─ SensorHub 定时采样
-        ├─ SensorsListPage     RaiseItemsChanged
-        ├─ SensorHistoryPage   Markdown 火花线
-        └─ TemperatureDockBand Title 更新 (PropChanged)
+```powershell
+.\build-exe.ps1
+.\build-exe.ps1 -Platforms @("x64", "arm64")
 ```
 
-阈值默认：偏热 70°C / 过热 80°C / 危险 90°C，可在扩展设置页修改。
+The script reuses or creates a signing certificate in `cert/`, builds signed MSIX packages under `artifacts/AppPackages`, then uses Inno Setup to create installers under `bin/Release/installer`. Each installer includes the MSIX and public signing certificate and registers the extension after installation.
 
-## 发布
+The certificate subject must exactly match the manifest publisher, `CN=HardwareMonitor`. Private `.pfx` files are ignored by Git and must not be committed.
 
-见 [PUBLISH.md](../PUBLISH.md)：Inno Setup EXE + WinGet（`windows-commandpalette-extension` 标签）+ 扩展库条目。
+## Sensor visibility
+
+All sensors are visible by default. Open **Sensor visibility** in Command Palette to configure **Command Palette**, **Dock widgets** or **Web dashboard** independently. Category and sensor-type toggles are also available in the extension's standard settings page.
+
+For each view, enable or disable hardware categories and sensor types, then open a device under its hardware category to select individual sensors using native settings toggles. Device identifiers distinguish multiple GPUs, drives and other devices. A sensor is visible only when its category, type and individual toggle are enabled.
+
+**Select All**, **Deselect All** and **Restore Defaults** apply to the selected view. Restore Defaults removes that view's exclusions, returning to the original display behavior. Deselect All also hides future sensors until their category is enabled again.
+
+Changes apply when the native settings form is saved, without restarting the extension. Command Palette and Dock update through change notifications. An open dashboard receives the change through its existing live-data refresh, normally within 1.5 seconds, including while its chart is paused.
+
+Preferences use hardware and sensor identifiers and are stored atomically in `sensor-visibility.json`, alongside the existing settings and pinned-sensor files in the per-user extension settings directory. The installer does not replace these files. Preferences for disconnected hardware remain available. Newly discovered sensors inherit category and type rules and are otherwise visible; discovery never resets existing selections. Device arrival/removal notifications refresh hardware on the existing sampling loop, without a separate polling timer. Hardware names shown in the selector come from sensor metadata and do not determine identity.
+
+Dock visibility filters existing pins without changing them. Merged load percentages also respect Dock visibility rules. Hidden sensors continue to be sampled and recorded in history. Current and Data Transfer Rate have dedicated type filters; capacity/data amounts and remaining types belong to Other.
+
+## Data flow and thresholds
+
+```text
+LibreHardwareMonitor / optional CPU helper
+└─ SensorHub sampling loop
+   ├─ Complete snapshot and sensor history
+   ├─ Command Palette visibility → SensorsListPage
+   ├─ Dock visibility + saved pins → PinnedSensorsDockBand
+   ├─ Web dashboard visibility → live-data.js → dashboard
+   └─ SensorChartPage → historical text charts
+```
+
+Default temperature thresholds are 70°C for warm, 80°C for hot and 90°C for critical. Hot and critical thresholds can be changed in extension settings.
+
+## Verification
+
+Run `./verify.ps1` to rebuild both architectures on .NET 11 with warnings treated as errors and run the core, chart and dashboard visibility regression checks. Node.js is required for the dashboard checks. See [the build, testing and final verification report](docs/sensor-visibility-verification.md) for evidence and remaining interactive checks.
+
+## Publishing and references
+
+The repository includes [WinGet manifest templates](winget/HardwareMonitor.CmdPalExtension.yaml). Distribution uses the EXE installer and MSIX extension package.
+
+Command Palette documentation: [extension architecture](https://learn.microsoft.com/en-us/windows/powertoys/command-palette/extensibility-overview), [development](https://learn.microsoft.com/en-us/windows/powertoys/command-palette/extension-development), [creating an extension](https://learn.microsoft.com/en-us/windows/powertoys/command-palette/creating-an-extension), [adding commands](https://learn.microsoft.com/en-us/windows/powertoys/command-palette/adding-commands), and [publishing](https://learn.microsoft.com/en-us/windows/powertoys/command-palette/publish-extension).

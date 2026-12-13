@@ -1,5 +1,5 @@
-// Hardware Monitor · 数据看板
-// 优先读取扩展写出的 live-data.js（window.__HW_LIVE__）；无真实快照时用本地演示数据。
+// Hardware Monitor data dashboard.
+// Prefer live-data.js written by the extension (window.__HW_LIVE__); use local demo data when no live snapshot exists.
 
 (() => {
   "use strict";
@@ -79,7 +79,7 @@
 
   function applyLive() {
     const live = window.__HW_LIVE__;
-    if (!live || !Array.isArray(live.sensors) || live.sensors.length === 0) return false;
+    if (!live || !Array.isArray(live.sensors)) return false;
 
     const next = live.sensors.map((s) => ({
       id: s.id,
@@ -94,16 +94,21 @@
       drift: 0,
     }));
 
-    // 保留本地已积累的历史（若 live 历史更短则拼接）
+    // Preserve accumulated local history when the live history is shorter.
     const prev = new Map(state.sensors.map((x) => [x.id, x]));
     for (const s of next) {
       const old = prev.get(s.id);
+      if (state.paused && old) {
+        s.value = old.value;
+        s.history = old.history;
+        continue;
+      }
       if (old && old.history.length > s.history.length) {
         const tail = old.history.slice(0, old.history.length - s.history.length);
         s.history = tail.concat(s.history).slice(-N);
       }
       if (s.history.length < 2) {
-        // 补齐最短绘图所需点
+        // Ensure at least two points for plotting.
         while (s.history.length < 2) s.history.unshift(s.value);
       }
       if (s.history.length > N) s.history = s.history.slice(-N);
@@ -121,18 +126,18 @@
   }
 
   function reloadLive() {
-    if (state.paused) return;
     const tag = document.createElement("script");
     tag.src = "live-data.js?t=" + Date.now();
     tag.onload = () => {
+      tag.remove();
       if (applyLive()) render();
-      // 若扩展停止写入超过 8s，标记为过期但仍显示最后快照
+      // Mark data stale after eight seconds without updates, while retaining the last snapshot.
       if (state.live && Date.now() - state.lastLiveTs > 8000) {
         $("metaLine").textContent = "真实数据已停更（请保持扩展运行）· 最后 " +
           (state.last ? state.last.toLocaleTimeString("zh-CN", { hour12: false }) : "—");
       }
     };
-    tag.onerror = () => { /* 无真实文件，继续演示 */ };
+    tag.onerror = () => { tag.remove(); };
     document.head.appendChild(tag);
   }
 
@@ -206,7 +211,7 @@
     return { ctx, w, h: hh };
   }
 
-  const stickyY = new Map(); // id -> {min,max} 只增不减
+  const stickyY = new Map(); // id -> {min,max}; the range only expands.
 
   function stickyRange(id, pts) {
     if (!pts || pts.length < 2) return null;
@@ -218,7 +223,7 @@
 
     const old = stickyY.get(id);
     if (!old) {
-      // 首次：做一次视觉留白
+      // Add visual padding on the first observation.
       const span = Math.max(mx - mn, 1);
       const pad = span * 0.04;
       const range = { min: mn - pad, max: mx + pad };
@@ -226,7 +231,7 @@
       return range;
     }
 
-    // 仅在触碰边界时外扩；未触碰则原样返回（不缩、不叠 padding）
+    // Expand only when data crosses a boundary; otherwise retain the range without shrinking or adding padding.
     let lo = old.min;
     let hi = old.max;
     if (mn < lo) lo = mn;
@@ -300,8 +305,13 @@
 
   function drawMain() {
     const s = state.sensors.find((x) => x.id === state.selected) || state.sensors[0];
-    if (!s) return;
     const g = setupCanvas($("mainChart"), 240);
+    if (!s) {
+      $("chartTitle").textContent = "No visible sensors";
+      $("chartStats").textContent = "Configure sensor visibility in the extension settings.";
+      $("chartLegend").textContent = "";
+      return;
+    }
     grid(g.ctx, g.w, g.h);
     const color = s.kind === "temperature" ? COLORS.cpu : s.kind === "power" ? COLORS.power : COLORS.load;
     const forced = stickyRange(s.id, s.history);
@@ -340,9 +350,9 @@
   }
 
   function render() {
-    const cpuT = pick("cpu-pkg") || state.sensors.find((s) => s.kind === "temperature");
-    const cpuP = pick("cpu-ppt") || state.sensors.find((s) => s.kind === "power");
-    const cpuL = pick("cpu-load") || state.sensors.find((s) => s.kind === "load");
+    const cpuT = pick("cpu-pkg") || pickByGroup("处理器", "temperature")[0];
+    const cpuP = pick("cpu-ppt") || pickByGroup("处理器", "power")[0];
+    const cpuL = pick("cpu-load") || pickByGroup("处理器", "load")[0];
     const gpuT = pick("gpu-core") || pickByGroup("显卡", "temperature")[0];
     const diskT = pick("ssd-temp") || pickByGroup("存储", "temperature")[0];
     const fan = pick("cpu-fan") || state.sensors.find((s) => s.kind === "fan");
@@ -371,9 +381,8 @@
 
     const pinIds = state.pinned.filter((id) => state.sensors.some((s) => s.id === id));
     if (pinIds.length === 0) pinIds.push(...state.sensors.filter((s) => s.kind === "temperature").slice(0, 6).map((s) => s.id));
-    state.pinned = pinIds;
 
-    $("dock").innerHTML = state.pinned
+    $("dock").innerHTML = pinIds
       .map((id) => pick(id))
       .filter(Boolean)
       .map((s) => {
@@ -495,7 +504,7 @@
   });
   window.addEventListener("resize", () => render());
 
-  // 启动：先试 live，再演示 seed
+  // Start with live data if available, otherwise seed the demo.
   if (applyLive()) {
     restart();
   } else {
@@ -503,6 +512,6 @@
     render();
     restart();
   }
-  // 额外再拉一次 live（script 已同步加载时 applyLive 已成功）
+  // Request live data once more after startup; synchronous loading may already have populated it.
   setTimeout(reloadLive, 200);
 })();

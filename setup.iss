@@ -1,6 +1,6 @@
-﻿; Inno Setup — Command Palette extension (WinGet EXE)
-; 安装完成后自动注册 MSIX 包，命令面板立即可发现扩展。
-; 平台由 build-exe.ps1 通过 /DPlatform=x64|arm64 传入。
+; Inno Setup — Command Palette extension (WinGet EXE)
+; Register the MSIX after installation so Command Palette can discover the extension.
+; build-exe.ps1 passes the architecture through /DPlatform=x64|arm64.
 #ifndef Platform
   #define Platform "x64"
 #endif
@@ -34,12 +34,12 @@ ArchitecturesInstallIn64BitMode=x64compatible
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Files]
-; 签名好的 MSIX（构建时由 build-exe.ps1 用自签名证书签出）
+; Signed MSIX produced by build-exe.ps1 using the self-signed certificate.
 Source: "artifacts\AppPackages\{#MsixBase}_Test\{#MsixBase}.msix"; DestDir: "{app}"; DestName: "HardwareMonitorExtension.msix"; Flags: ignoreversion
-; 签名证书（公钥），安装时导入 TrustedPeople
+; Public signing certificate, imported into TrustedPeople during installation.
 Source: "cert\HardwareMonitor.cer"; DestDir: "{app}"; Flags: ignoreversion
 
-; 清掉旧版本（0.1.4.0 及更早）遗留的散装发布文件
+; Remove loose deployment files left by version 0.1.4.0 and earlier.
 [InstallDelete]
 Type: filesandordirs; Name: "{app}\AppPackages"
 Type: files; Name: "{app}\*.dll"
@@ -51,18 +51,18 @@ Type: files; Name: "{app}\*.winmd"
 Type: files; Name: "{app}\app.manifest"
 
 [Run]
-; 1) 导入签名证书到本机 TrustedPeople（需要管理员，Inno 本身已提权）
+; 1) Import the certificate into machine TrustedPeople; Inno Setup already runs elevated.
 Filename: "powershell.exe"; \
   Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""Import-Certificate -FilePath '{app}\HardwareMonitor.cer' -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null"""; \
   Flags: runhidden
 
-; 2) 以发起安装的原始用户身份注册 MSIX 包（Add-AppxPackage 注册到当前用户）
+; 2) Register the MSIX as the original user; Add-AppxPackage registers for the current user.
 Filename: "powershell.exe"; \
   Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""Add-AppxPackage -Path '{app}\HardwareMonitorExtension.msix' -ForceApplicationShutdown"""; \
   Flags: runhidden runasoriginaluser
 
 [UninstallRun]
-; 移除包（卸载在提权上下文运行，用 -AllUsers 覆盖所有用户），再删除 TrustedPeople 里的证书
+; Remove the package for all users from the elevated uninstaller, then remove its TrustedPeople certificate.
 Filename: "powershell.exe"; \
   Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""Get-AppxPackage -AllUsers HardwareMonitorExtension | Remove-AppxPackage -AllUsers"""; \
   RunOnceId: "RemoveAppxPackage"; Flags: runhidden

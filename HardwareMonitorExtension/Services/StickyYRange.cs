@@ -5,10 +5,10 @@ using System.Collections.Concurrent;
 namespace HardwareMonitorExtension.Services;
 
 /// <summary>
-/// 每个传感器独立的 Y 轴包络。
-/// 规则：
-/// - 曲线触碰边界 → 该边界向外扩展；
-/// - 曲线未触碰 → 边界保持不变（永不收缩，也不会因 padding 叠加而持续外扩）。
+/// Independent Y-axis envelope for each sensor.
+/// Rules:
+/// - Expand a boundary when the series crosses it.
+/// - Otherwise preserve the bounds; never shrink or repeatedly add padding.
 /// </summary>
 public sealed class StickyYRange
 {
@@ -53,7 +53,7 @@ public sealed class StickyYRange
         var hi = old.Max;
         var expanded = false;
 
-        // 仅当数据真正越过当前边界时才外扩；否则完全不动
+        // Expand only when data crosses the current boundary; otherwise leave it unchanged.
         if (dataMin < lo)
         {
             lo = dataMin;
@@ -67,9 +67,9 @@ public sealed class StickyYRange
         }
 
         if (!expanded)
-            return old; // 曲线未触碰 → 原样返回，边界不缩也不扩
+            return old; // No boundary was crossed; preserve the range without shrinking or expanding.
 
-        // 触碰后扩到新极值；只在跨度不足时补最小跨度，不叠加百分比 padding
+        // Expand to new extrema and enforce only the minimum span, without accumulating percentage padding.
         if (hi - lo < _minSpan)
         {
             var mid = (lo + hi) / 2.0;
@@ -80,7 +80,7 @@ public sealed class StickyYRange
         return (lo, hi);
     }
 
-    /// <summary>仅首次见到该序列时做一次视觉留白。</summary>
+    /// <summary>Add visual padding only on the first observation of a series.</summary>
     private (double, double) WithInitialPad(double min, double max)
     {
         var span = Math.Max(max - min, _minSpan);
@@ -105,7 +105,7 @@ public sealed class StickyYRange
     public void Clear() => _map.Clear();
 }
 
-/// <summary>进程内共享：列表/详情页共用同一套只增不减包络。</summary>
+/// <summary>Process-wide expanding envelopes shared by list and detail pages.</summary>
 public static class StickyYRanges
 {
     public static readonly StickyYRange Default = new();

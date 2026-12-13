@@ -7,9 +7,9 @@ using Microsoft.CommandPalette.Extensions.Toolkit;
 namespace HardwareMonitorExtension.Dock;
 
 /// <summary>
-/// 快捷栏固定读数。
-/// 性能：不再每秒生成 PNG 火花线；仅原地改 Title/Icon 字符串。
-/// 布局：Title 只含数值（固定短宽），Subtitle 为名称，避免关键读数被截断。
+/// Pinned sensor readings for the Dock.
+/// Update Title and Icon in place instead of generating PNG sparklines every second.
+/// Keep values in the short Title and names in Subtitle to prevent important readings from being truncated.
 /// </summary>
 public sealed partial class PinnedSensorsDockBand : WrappedDockItem, IDisposable
 {
@@ -26,6 +26,8 @@ public sealed partial class PinnedSensorsDockBand : WrappedDockItem, IDisposable
         Icon = new IconInfo("🌡");
         EnsureHubHook();
         _hub.Pinned.Changed += (_, _) => RebuildItems();
+        _hub.Visibility.Changed += OnVisibilityChanged;
+        _hub.Visibility.CatalogChanged += OnVisibilityChanged;
         RebuildItems();
     }
 
@@ -43,8 +45,11 @@ public sealed partial class PinnedSensorsDockBand : WrappedDockItem, IDisposable
             if (_disposed || _hub.Pinned is null) return;
             var snap = _hub.Snapshot;
             var list = new List<ListItem>();
+            var keep = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var id in _hub.Pinned.Ids)
             {
+                if (!_hub.Visibility.IsVisible(SensorView.Dock, id)) continue;
+                keep.Add(id);
                 if (!_items.TryGetValue(id, out var item))
                 {
                     item = new ListItem(new SensorChartPage(_hub, id));
@@ -55,13 +60,14 @@ public sealed partial class PinnedSensorsDockBand : WrappedDockItem, IDisposable
                 list.Add(item);
             }
 
-            var keep = new HashSet<string>(_hub.Pinned.Ids, StringComparer.OrdinalIgnoreCase);
             foreach (var key in _items.Keys.Where(k => !keep.Contains(k)).ToList())
                 _items.Remove(key);
 
             Items = [.. list];
         }
     }
+
+    private void OnVisibilityChanged(object? sender, EventArgs args) => RebuildItems();
 
     private void ApplyFromSnapshot(SensorSnapshot snap)
     {
@@ -84,8 +90,8 @@ public sealed partial class PinnedSensorsDockBand : WrappedDockItem, IDisposable
             return;
         }
 
-        // 数值在 Title（短、右对齐友好）；名称在 Subtitle（Dock Compact 会隐藏）
-        item.Title = sensor.FormatDockTitle(_hub.MergeLoadInDock);
+        // Keep the value in Title and the name in Subtitle; Dock Compact hides the subtitle.
+        item.Title = sensor.FormatDockTitle(_hub.MergeLoadInDock && _hub.Visibility.CanShowMergedLoad(SensorView.Dock, sensor));
         item.Subtitle = $"{sensor.ShortLabel} · {sensor.Name}";
         item.Icon = IconFor(sensor);
     }
@@ -109,6 +115,8 @@ public sealed partial class PinnedSensorsDockBand : WrappedDockItem, IDisposable
         {
             if (_disposed) return;
             _disposed = true;
+            _hub.Visibility.Changed -= OnVisibilityChanged;
+            _hub.Visibility.CatalogChanged -= OnVisibilityChanged;
         }
     }
 }

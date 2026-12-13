@@ -1,11 +1,11 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <RootNamespace>HardwareMonitorExtension</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
 
     <WindowsSdkPackageVersion>10.0.26100.68-preview</WindowsSdkPackageVersion>
-    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <TargetFramework>net11.0-windows10.0.26100.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
     <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
     <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
@@ -70,7 +70,7 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <!-- MSIX 闇€瑕佸畬鏁村鏂囦欢甯冨眬锛涘崟鏂囦欢/瑁佸壀浼氭紡鎺変富 dll 涓?Toolkit锛屽鑷?COM 鍚姩澶辫触 -->
+    <!-- MSIX requires the complete multi-file layout; single-file publishing or trimming can omit the main DLL or Toolkit and break COM activation. -->
     <PublishSingleFile>false</PublishSingleFile>
     <PublishTrimmed>false</PublishTrimmed>
     <SelfContained>true</SelfContained>
@@ -85,6 +85,15 @@
     <EnableSingleFileAnalyzer>false</EnableSingleFileAnalyzer>
     <EnableAotAnalyzer>false</EnableAotAnalyzer>
   </PropertyGroup>
+  <!-- CmdPal ships interface metadata as content, not an in-process WinRT implementation.
+       Our COM executable registration is declared explicitly in Package.appxmanifest. -->
+  <Target Name="MarkCommandPaletteContractMetadata" BeforeTargets="_CalculateInputsForGenerateCurrentProjectAppxManifest">
+    <ItemGroup>
+      <PackagingOutputs Update="@(PackagingOutputs)" Condition="'%(PackagingOutputs.Filename)%(PackagingOutputs.Extension)' == 'Microsoft.CommandPalette.Extensions.winmd'">
+        <SkipHarvestingWinmdRegistration>true</SkipHarvestingWinmdRegistration>
+      </PackagingOutputs>
+    </ItemGroup>
+  </Target>
 </Project>
 
 

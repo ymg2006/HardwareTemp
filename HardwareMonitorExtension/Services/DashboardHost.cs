@@ -7,8 +7,8 @@ using Microsoft.CommandPalette.Extensions.Toolkit;
 namespace HardwareMonitorExtension.Services;
 
 /// <summary>
-/// 将随包分发的 index.html 释放到用户可写目录并打开（file://），
-/// 保证用户双击/一键打开即可，无需额外环境。
+/// Extract the packaged index.html into a user-writable directory and open it through file://
+/// so the dashboard works with one click and needs no additional hosting environment.
 /// </summary>
 public static class DashboardHost
 {
@@ -20,7 +20,7 @@ public static class DashboardHost
         Directory.CreateDirectory(dir);
         var dest = Path.Combine(dir, FileName);
 
-        // 优先从包内 Assets 复制完整看板（含 css/js）
+        // Prefer the packaged dashboard and its CSS/JavaScript assets.
         var assets = Path.Combine(AppContext.BaseDirectory, "Assets");
         var packaged = Path.Combine(assets, FileName);
         if (File.Exists(packaged))
@@ -37,7 +37,7 @@ public static class DashboardHost
             }
             catch
             {
-                // 可能被占用，沿用旧文件
+                // Reuse the existing files if they are currently locked.
             }
 
             return dest;
@@ -52,7 +52,7 @@ public static class DashboardHost
     public static void OpenDashboard()
     {
         var path = EnsureDashboardFile();
-        // 打开后开启一段 live-data.js 写盘窗口；之后靠文件访问时间续期
+        // Start a live-data.js write window when opening; later reads can extend activity through file access times.
         LiveSnapshotWriter.NotifyDashboardOpen();
         var uri = new Uri(path).AbsoluteUri;
         try

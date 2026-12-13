@@ -5,9 +5,9 @@ using Microsoft.Win32;
 namespace HardwareMonitorExtension.Services;
 
 /// <summary>
-/// 定位本机 PawnIO 安装目录（仅用于后端标签显示）。
-/// 说明：PawnIO 设备 ACL 在普通权限下拒绝访问（0x80070005），
-/// 传感器数据不走 PawnIO；CPU 真实温度由 SYSTEM 助手提供，见 TempHelperServer。
+/// Locate the local PawnIO installation for the backend status label.
+/// PawnIO device ACLs can deny normal-user access with 0x80070005.
+/// This locator does not read sensors; the SYSTEM helper supplies CPU temperatures. See TempHelperServer.
 /// </summary>
 public static class PawnIoLocator
 {

@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 namespace HardwareMonitorExtension;
 
 /// <summary>
-/// 扩展入口。CLSID 必须与 Package.appxmanifest 中三处 ClassId/CreateInstance 一致。
+/// Extension entry point. Its CLSID must match all three ClassId/CreateInstance registrations in Package.appxmanifest.
 /// </summary>
 [Guid("3F8A2C91-6B4E-4D2A-9C17-8E5F0A7B4D63")]
 public sealed partial class HardwareMonitorExtension : IExtension, IDisposable

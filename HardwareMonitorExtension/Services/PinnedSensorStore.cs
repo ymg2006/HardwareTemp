@@ -1,13 +1,13 @@
-// Copyright (c) HardwareMonitor. MIT license.
+﻿// Copyright (c) HardwareMonitor. MIT license.
 
 namespace HardwareMonitorExtension.Services;
 
-/// <summary>用户固定到 Dock 的读数 Id 列表（JSON 文件持久化）。</summary>
+/// <summary>Sensor IDs pinned to the Dock, persisted as JSON.</summary>
 public sealed class PinnedSensorStore
 {
     /// <summary>
-    /// 当前默认固定方案的版本号。提高它会让仍在使用旧方案的安装
-    /// 在下次启动时重新应用新默认（Dock 空间有限，默认方案需要随设计演进）。
+    /// Version of the default pin selection. Increasing it reapplies updated defaults on the next launch
+    /// for installations still using an older selection, keeping the limited Dock space useful.
     /// </summary>
     public const int CurrentDefaultVersion = 2;
 
@@ -24,7 +24,7 @@ public sealed class PinnedSensorStore
         (_ids, _version) = Load(path);
     }
 
-    /// <summary>存储的固定列表是否仍来自旧版默认方案。</summary>
+    /// <summary>Whether the saved pins still use an older default selection.</summary>
     public bool NeedsDefaultRefresh => _version < CurrentDefaultVersion;
 
     public IReadOnlyList<string> Ids
@@ -86,9 +86,9 @@ public sealed class PinnedSensorStore
     }
 
     /// <summary>
-    /// 默认固定方案 v2（精简版）：只保留 Dock 上最有价值的 4 项——
-    /// CPU 封装温度、CPU 占用、GPU 温度、GPU 占用。
-    /// 其余读数（存储/主板/内存温度、风扇、功率估算等）在列表页全量可查，不占 Dock。
+    /// Default pin selection v2 keeps four readings:
+    /// CPU package temperature, CPU load, GPU temperature and GPU load.
+    /// Other readings remain available in the full list without occupying Dock space.
     /// </summary>
     public void EnsureDefaults(IEnumerable<SensorReading> sensors)
     {
@@ -108,14 +108,14 @@ public sealed class PinnedSensorStore
                 }
             }
 
-            // CPU 封装温度优先；GPU 取首条温度
+            // Prefer CPU package temperature and the first GPU temperature.
             AddPreferred(list.Where(s => s.Group == "处理器" && s.Kind == SensorKind.Temperature)
                 .OrderByDescending(s => s.ShortLabel.Contains("封装", StringComparison.Ordinal)), 1);
             AddPreferred(list.Where(s => s.Group == "处理器" && s.Kind == SensorKind.Load), 1);
             AddPreferred(list.Where(s => s.Group == "显卡" && s.Kind == SensorKind.Temperature), 1);
             AddPreferred(list.Where(s => s.Group == "显卡" && s.Kind == SensorKind.Load), 1);
 
-            // 机器缺 GPU/读数异常时兜底，保证 Dock 不空
+            // Fall back to temperature/load readings when a GPU or preferred readings are unavailable.
             if (picks.Count < 2)
             {
                 picks = list.Where(s => s.Kind == SensorKind.Temperature || s.Kind == SensorKind.Load)
@@ -130,13 +130,13 @@ public sealed class PinnedSensorStore
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    private (List<string> Ids, int Version) Load(string path)
+    private static (List<string> Ids, int Version) Load(string path)
     {
         try
         {
             if (!File.Exists(path)) return ([], 0);
             var json = File.ReadAllText(path);
-            // v2 格式：{"version":2,"ids":[...]}；v1 为纯数组
+            // Version 2 stores {"version":2,"ids":[...]}; version 1 used a plain array.
             try
             {
                 var obj = System.Text.Json.JsonSerializer.Deserialize<Stored>(json);

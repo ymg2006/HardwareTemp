@@ -9,8 +9,8 @@ using Microsoft.CommandPalette.Extensions.Toolkit;
 namespace HardwareMonitorExtension.Services;
 
 /// <summary>
-/// 将采样快照写成 live-data.js，供同目录 index.html 以 script 方式加载。
-/// 按需写盘：仅当看板处于活跃状态时才覆盖写文件，避免无看板时的持续磁盘写入。
+/// Write sampling snapshots to live-data.js for index.html to load through a script tag in the same directory.
+/// Write only while the dashboard is active to avoid continuous disk activity when it is closed.
 /// </summary>
 public static class LiveSnapshotWriter
 {
@@ -20,10 +20,10 @@ public static class LiveSnapshotWriter
         Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
-    /// <summary>打开看板后的保活窗口：即使访问时间不可靠也能先写几帧。</summary>
+    /// <summary>Keep writing briefly after the dashboard opens even when file access timestamps are unreliable.</summary>
     private static readonly TimeSpan OpenGrace = TimeSpan.FromSeconds(90);
 
-    /// <summary>live-data.js 被读取后多久内视为看板仍在用。</summary>
+    /// <summary>How long a read of live-data.js keeps the dashboard active.</summary>
     private static readonly TimeSpan AccessTtl = TimeSpan.FromSeconds(15);
 
     private static DateTimeOffset _lastWrite = DateTimeOffset.MinValue;
@@ -35,16 +35,16 @@ public static class LiveSnapshotWriter
 
     public static string LiveDataPath => Path.Combine(DashboardDir, "live-data.js");
 
-    /// <summary>用户通过扩展命令打开看板时调用，开启一段写盘窗口。</summary>
+    /// <summary>Start the write window when the user opens the dashboard through the extension.</summary>
     public static void NotifyDashboardOpen()
     {
         _dashboardOpenUntil = DateTimeOffset.UtcNow + OpenGrace;
     }
 
     /// <summary>
-    /// 看板是否活跃：
-    /// 1) 最近通过扩展命令打开过；或
-    /// 2) live-data.js 在上次写入之后被读取（script 轮询会触发访问时间）。
+    /// The dashboard is active when:
+    /// 1) It was recently opened through an extension command; or
+    /// 2) live-data.js was read after the last write; script refreshes may update its access time.
     /// </summary>
     public static bool IsDashboardActive()
     {
@@ -59,7 +59,7 @@ public static class LiveSnapshotWriter
                 return false;
 
             var access = File.GetLastAccessTimeUtc(path);
-            // 写入本身可能刷新访问时间；要求访问明显晚于上次写入
+            // Writing may also update access time; require a read clearly later than the previous write.
             if (_lastWriteUtc > DateTimeOffset.MinValue &&
                 access <= _lastWriteUtc.AddSeconds(1))
             {
@@ -74,19 +74,25 @@ public static class LiveSnapshotWriter
         }
     }
 
-    public static void Write(SensorSnapshot snap, HistoryStore history, int maxHistory = 90)
+    public static void Write(SensorSnapshot snap, HistoryStore history, SensorVisibilityStore visibility, int maxHistory = 90, bool force = false)
+    {
+        // Settings changes and sampling can publish concurrently; serialize the whole payload and write.
+        lock (Gate) WriteCore(snap, history, visibility, maxHistory, force);
+    }
+
+    private static void WriteCore(SensorSnapshot snap, HistoryStore history, SensorVisibilityStore visibility, int maxHistory, bool force)
     {
         if (!IsDashboardActive())
             return;
 
         var now = DateTimeOffset.UtcNow;
-        if (now - _lastWrite < TimeSpan.FromMilliseconds(900))
+        if (!force && now - _lastWrite < TimeSpan.FromMilliseconds(900))
             return;
         _lastWrite = now;
 
         try
         {
-            var sensors = snap.Sensors.Select(s =>
+            var sensors = visibility.Filter(SensorView.WebDashboard, snap.Sensors).Select(s =>
             {
                 var series = history.Snapshot(s.Id)
                     .TakeLast(maxHistory)
@@ -119,16 +125,13 @@ public static class LiveSnapshotWriter
 
             var path = LiveDataPath;
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            lock (Gate)
-            {
-                File.WriteAllText(path, js, new UTF8Encoding(false));
-            }
+            File.WriteAllText(path, js, new UTF8Encoding(false));
 
             _lastWriteUtc = DateTimeOffset.UtcNow;
         }
         catch
         {
-            // 看板写失败不影响采样
+            // A failed dashboard write must not interrupt sampling.
         }
     }
 }

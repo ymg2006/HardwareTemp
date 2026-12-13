@@ -8,3 +8,7 @@ setup-x64.iss
 setup-arm64.iss
 cert/
 artifacts/
+installer/payload/
+HardwareMonitor-backups/
+HardwareMonitor-cache/
+*.aip.backup

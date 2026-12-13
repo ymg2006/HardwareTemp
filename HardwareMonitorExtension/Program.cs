@@ -1,5 +1,5 @@
 // Copyright (c) HardwareMonitor. MIT license.
-// COM 宿主入口 —— 与官方 TemplateCmdPalExtension 一致。
+// COM host entry point, following the official TemplateCmdPalExtension.
 
 using Microsoft.CommandPalette.Extensions;
 using Shmuelie.WinRTServer;
@@ -14,7 +14,7 @@ public class Program
     [MTAThread]
     public static void Main(string[] args)
     {
-        // SYSTEM 计划任务以 -TempHelper 启动：常驻采样 CPU 温度并服务命名管道
+        // The SYSTEM scheduled task uses -TempHelper to sample CPU temperatures and serve the named pipe.
         if (args.Length > 0 && args[0] == "-TempHelper")
         {
             TempHelperServer.Run();
@@ -30,7 +30,7 @@ public class Program
         global::Shmuelie.WinRTServer.ComServer server = new();
         ManualResetEvent extensionDisposedEvent = new(false);
 
-        // 单实例：宿主每次取 IExtension 时返回同一对象，便于共享 SensorHub。
+        // Return the same extension instance for each IExtension request to share one SensorHub.
         HardwareMonitorExtension extensionInstance = new(extensionDisposedEvent);
         server.RegisterClass<HardwareMonitorExtension, IExtension>(() => extensionInstance);
         server.Start();

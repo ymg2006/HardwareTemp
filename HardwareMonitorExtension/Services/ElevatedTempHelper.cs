@@ -1,4 +1,4 @@
-﻿// Copyright (c) HardwareMonitor. MIT license.
+// Copyright (c) HardwareMonitor. MIT license.
 
 using System.Diagnostics;
 using System.IO;
@@ -9,8 +9,8 @@ using Microsoft.CommandPalette.Extensions.Toolkit;
 namespace HardwareMonitorExtension.Services;
 
 /// <summary>
-/// CPU Tctl 数据源：优先命名管道（SYSTEM 助手 TempHelperServer，零写盘）；
-/// 失败则读 ProgramData 兜底文件。计划任务的注册/重启也在这里。
+/// CPU Tctl source: prefer the SYSTEM TempHelperServer named pipe, which needs no disk writes;
+/// fall back to the ProgramData file. Scheduled-task registration and restarts are also managed here.
 /// </summary>
 public static class ElevatedTempHelper
 {
@@ -39,8 +39,8 @@ public static class ElevatedTempHelper
     public static bool EnsureAutoStart()
     {
         var script = Path.Combine(Path.GetTempPath(), "hwmon-install-temp-task.ps1");
-        // 修复点：旧版指向设置目录下不存在的 h.exe（全库无该产物、无管道服务端）。
-        // 现改为复用包内主 exe 的 -TempHelper 模式（见 TempHelperServer）。
+        // The previous task referenced a missing h.exe in the settings directory and had no pipe server.
+        // Reuse the packaged executable in -TempHelper mode; see TempHelperServer.
         var exe = Path.Combine(AppContext.BaseDirectory, "HardwareMonitorExtension.exe").Replace("'", "''");
         File.WriteAllText(script, $"""
             $action = New-ScheduledTaskAction -Execute '{exe}' -Argument '-TempHelper'
@@ -83,7 +83,7 @@ public static class ElevatedTempHelper
         catch { }
     }
 
-    /// <summary>命名管道读 16 字节：double 温度 + long ticks；超时/失败再读文件。</summary>
+    /// <summary>Read 16 bytes from the pipe: temperature as double, then ticks as long. Fall back to the file on timeout or failure.</summary>
     public static double? TryReadCpuTemperature()
     {
         var t = ReadFromPipe();
@@ -112,7 +112,7 @@ public static class ElevatedTempHelper
                 var temp = BitConverter.ToDouble(buf, 0);
                 if (!double.IsFinite(temp) || temp <= 1 || temp >= 150)
                     return null;
-                // 带时间戳时校验新鲜度（服务端每轮采样后应答）
+                // Validate timestamp freshness; the server responds after each sampling cycle.
                 if (n >= 16)
                 {
                     var ticks = BitConverter.ToInt64(buf, 8);

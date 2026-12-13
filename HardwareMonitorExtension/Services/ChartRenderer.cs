@@ -8,7 +8,7 @@ using HardwareMonitorExtension.Services;
 namespace HardwareMonitorExtension.Services;
 
 /// <summary>
-/// 用 GDI+ 生成折线图 PNG。Command Palette 无 Canvas API，ContentPage 用 ImageContent 展示位图。
+/// Render PNG charts with GDI+; Command Palette has no Canvas API, so ContentPage displays them through ImageContent.
 /// </summary>
 public static class ChartRenderer
 {
@@ -123,7 +123,7 @@ public static class ChartRenderer
         return EncodePng(bmp);
     }
 
-    /// <summary>Dock 用迷你火花线（透明底、细线）。</summary>
+    /// <summary>Miniature Dock sparkline with a transparent background and thin line.</summary>
     public static byte[] RenderSparkline(
         IReadOnlyList<(DateTimeOffset Ts, double Value)> points,
         bool isTemperature,

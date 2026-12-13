@@ -8,7 +8,7 @@ using Microsoft.CommandPalette.Extensions.Toolkit;
 namespace HardwareMonitorExtension;
 
 /// <summary>
-/// 顶级命令提供程序。
+/// Top-level command provider.
 /// </summary>
 public partial class HardwareMonitorCommandsProvider : CommandProvider
 {
@@ -22,6 +22,7 @@ public partial class HardwareMonitorCommandsProvider : CommandProvider
     {
         DisplayName = "硬件监视器";
         Icon = IconHelpers.FromRelativePath("Assets\\StoreLogo.png");
+        _hub.ConfigureVisibility(HardwareMonitorSettingsManager.VisibilityJsonPath());
         _settingsManager = new HardwareMonitorSettingsManager(_hub);
         _hub.ConfigurePins(HardwareMonitorSettingsManager.PinsJsonPath());
         _dockBand = new PinnedSensorsDockBand(_hub);
@@ -29,6 +30,11 @@ public partial class HardwareMonitorCommandsProvider : CommandProvider
         var listPage = new SensorsListPage(_hub, _settingsManager);
         _commands =
         [
+            new CommandItem(new SensorVisibilityPage(_hub.Visibility))
+            {
+                Title = "Sensor visibility",
+                Subtitle = "Settings for Command Palette, Dock widgets and web dashboard",
+            },
             new CommandItem(listPage)
             {
                 Title = DisplayName,

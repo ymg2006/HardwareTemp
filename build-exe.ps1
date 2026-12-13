@@ -1,11 +1,11 @@
 # Build signed MSIX + out-of-box EXE installer for the CmdPal extension.
 #
-# 流程：
-#   1. 确保自签名代码签名证书（cert/HardwareMonitor.pfx + .cer，与清单 Publisher CN=HardwareMonitor 一致）
-#   2. dotnet build 生成已签名 MSIX（AppPackages\<Name>_<Version>_<Platform>\）
-#   3. Inno Setup 编译安装器（/DPlatform=x64|arm64），安装器负责导入证书 + Add-AppxPackage
+# Build steps:
+#     1. Ensure cert/HardwareMonitor.pfx and .cer match the manifest publisher CN=HardwareMonitor.
+#     2. Build signed MSIX packages under AppPackages/<Name>_<Version>_<Platform>/.
+#     3. Compile the Inno Setup installer, which imports the certificate and runs Add-AppxPackage.
 #
-# 前置条件：.NET 10 SDK、Windows SDK 10.0.26100（signtool + UAP 平台）、Inno Setup 6
+# Prerequisites: .NET 11 SDK, Windows SDK 10.0.26100 (signtool + UAP platform), Inno Setup 6.
 param(
     [string]$Configuration = "Release",
     [string[]]$Platforms = @("x64"),
@@ -19,9 +19,9 @@ $RootDir    = $PSScriptRoot
 $ProjectDir = Join-Path $RootDir "HardwareMonitorExtension"
 $ProjectFile = Join-Path $ProjectDir "HardwareMonitorExtension.csproj"
 $CertDir    = Join-Path $RootDir "cert"
-# 包输出放在仓库根 artifacts/ 下：留在项目树内会被递归打包进 msix（嵌套 msix 事故）
+# Keep packages under the repository artifacts directory to avoid recursively packaging them into the MSIX.
 $PackagesDir = Join-Path $RootDir "artifacts\AppPackages"
-$CertSubject = "CN=HardwareMonitor"   # 必须与 Package.appxmanifest 的 Publisher 完全一致
+$CertSubject = "CN=HardwareMonitor"   # Must exactly match the Publisher in Package.appxmanifest.
 $PfxPassword = "HardwareMonitor"
 
 $Inno = @(
@@ -31,7 +31,7 @@ $Inno = @(
 
 if (-not $SkipInstaller -and -not $Inno) { throw 'Inno Setup 6 not found' }
 
-# ---------- 1. 自签名证书（幂等：已存在则复用，保证跨版本升级不需要重新导入证书） ----------
+# ---------- 1. Reuse the signing certificate so updates do not need a new certificate import ----------
 $pfx = Join-Path $CertDir "HardwareMonitor.pfx"
 $cer = Join-Path $CertDir "HardwareMonitor.cer"
 if (-not (Test-Path $pfx)) {
@@ -50,8 +50,7 @@ if (-not (Test-Path $pfx)) {
                 "2.5.29.19={text}"                                             # End Entity
             )
     }
-    $pwd2 = ConvertTo-SecureString -String $PfxPassword -AsPlainText -Force
-    # 用 .NET 导出（Export-PfxDocument 在部分 PowerShell 版本不可用）
+    # Export through .NET because Export-PfxDocument is unavailable in some PowerShell versions.
     [System.IO.File]::WriteAllBytes($pfx, $cert.Export([System.Security.Cryptography.X509Certificates.X509ContentType]::Pfx, $PfxPassword))
     Export-Certificate   -Cert $cert -FilePath $cer -Type CERT             | Out-Null
     Write-Host "Created signing cert $($cert.Thumbprint) -> $pfx"
@@ -59,7 +58,7 @@ if (-not (Test-Path $pfx)) {
     Write-Host "Reusing existing signing cert -> $pfx"
 }
 
-# ---------- 2. signtool（Windows SDK 优先，nuget BuildTools 兜底） ----------
+# ---------- 2. Prefer Windows SDK signtool; fall back to NuGet BuildTools ----------
 $signtool = @(
     (Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" -ErrorAction SilentlyContinue |
         Sort-Object FullName -Descending | Select-Object -First 1).FullName,
@@ -69,10 +68,20 @@ $signtool = @(
 if (-not $signtool) { throw 'signtool.exe not found (install Windows SDK 10.0.26100)' }
 Write-Host "signtool: $signtool"
 
+# dotnet MSBuild does not inherit Visual Studio's tools root. Resolve the real symbols tool
+# rather than letting the MSIX targets search inside the .NET SDK directory.
+$symbolsArguments = @()
+$vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio/Installer/vswhere.exe"
+if (Test-Path -LiteralPath $vswhere) {
+    $symbolsTool = & $vswhere -all -products '*' -find '**/AppxPackage/x64/MsPdbCmf.exe' |
+        Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+    if ($symbolsTool) { $symbolsArguments += "-p:MsPdbCmfExeFullpath=$symbolsTool" }
+}
+
 foreach ($Platform in $Platforms) {
     $runtime = "win-$Platform"
 
-    # 从 csproj 读取 AppxPackageVersion，精确匹配产物，避免陈旧包目录干扰
+    # Read AppxPackageVersion from the project and match the exact output to exclude stale packages.
     $version = ((Select-String -Path $ProjectFile -Pattern '<AppxPackageVersion>(.*?)</AppxPackageVersion>').Matches[0].Groups[1].Value)
     Write-Host "=== MSIX $Platform ($version) ==="
 
@@ -84,15 +93,19 @@ foreach ($Platform in $Platforms) {
         -p:UapAppxPackageBuildMode=SideloadOnly `
         -p:GenerateAppxPackageOnBuild=true `
         -p:AppxPackageDir="$PackagesDir\" `
-        -p:AppxPackageSigningEnabled=true `
-        -p:PackageCertificateKeyFile=$pfx `
-        -p:PackageCertificatePassword=$PfxPassword
+        -p:AppxPackageSigningEnabled=false `
+        @symbolsArguments
     if ($LASTEXITCODE -ne 0) { throw "build failed for $Platform" }
 
     $msix = Get-ChildItem $PackagesDir -Recurse -Filter "*.msix" |
         Where-Object { $_.Name -eq "HardwareMonitorExtension_${version}_$Platform.msix" } |
         Select-Object -First 1
     if (-not $msix) { throw "msix not found for $Platform ($version)" }
+    # The manifest-generation task cannot read password-protected PFX files. Sign the completed
+    # package directly with the SDK tool, which supports the PFX password without importing trust.
+    & $signtool sign /fd SHA256 /f $pfx /p $PfxPassword $msix.FullName
+    if ($LASTEXITCODE -ne 0) { throw "MSIX signing failed for $Platform" }
+    Copy-Item -LiteralPath $cer -Destination (Join-Path $msix.DirectoryName ($msix.BaseName + ".cer")) -Force
     Write-Host "MSIX: $($msix.FullName) ($([math]::Round($msix.Length/1MB,1)) MB)"
 
     if ($SkipInstaller) { continue }

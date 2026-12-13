@@ -6,20 +6,20 @@ using LibreHardwareMonitor.Hardware;
 namespace HardwareMonitorExtension.Services;
 
 /// <summary>
-/// CPU 温度助手服务端（由 SYSTEM 计划任务以 -TempHelper 参数启动本 exe）。
-/// SYSTEM 权限可加载 LHM 内核驱动，从而读到 AMD SMN / Intel MSR 的真实 CPU 温度；
-/// 通过命名管道 HardwareMonitorTemp 供普通权限的扩展进程读取（16 字节：double 温度 + long ticks），
-/// 并落盘 ProgramData 兜底文件，供管道不可用时读取。
-/// 修复点：旧版计划任务指向不存在的 h.exe，且全库没有管道服务端，助手链路整体断裂。
+/// CPU temperature server; the SYSTEM scheduled task launches this executable with -TempHelper.
+/// SYSTEM can load the LHM kernel driver to read AMD SMN / Intel MSR CPU temperatures.
+/// The HardwareMonitorTemp named pipe returns 16 bytes: temperature as double, then ticks as long.
+/// Also write a ProgramData fallback file for clients unable to use the pipe.
+/// The previous task referenced a missing h.exe and had no pipe server, breaking the helper path.
 /// </summary>
 public static class TempHelperServer
 {
     public static void Run()
     {
         using var mutex = new Mutex(true, @"Local\HardwareMonitorTempHelper", out var isNew);
-        if (!isNew) return; // 已有实例在跑
+        if (!isNew) return; // Another instance is already running.
 
-        // 只开 CPU，最小化 SYSTEM 常驻进程的资源占用
+        // Enable only CPU monitoring to minimize the resident SYSTEM process footprint.
         Computer? computer = null;
         try
         {
@@ -60,7 +60,7 @@ public static class TempHelperServer
         {
             var sw = System.Diagnostics.Stopwatch.StartNew();
 
-            // 1) 采样（每轮一次，约等于客户端轮询频率）
+            // 1) Sample once per cycle, approximately matching the client refresh rate.
             try
             {
                 var t = SampleCpuTemp(computer);
@@ -73,10 +73,10 @@ public static class TempHelperServer
             }
             catch
             {
-                // 采样失败保留上次值；兜底文件带时间戳，客户端会校验新鲜度
+                // Retain the previous value on failure; clients validate the fallback file timestamp.
             }
 
-            // 2) 每轮新建管道实例：避免断连后的 broken 状态导致忙循环
+            // 2) Create a new pipe instance each cycle to avoid a busy loop after a broken connection.
             NamedPipeServerStream? server = null;
             try
             {
@@ -98,20 +98,20 @@ public static class TempHelperServer
             }
             catch
             {
-                // 客户端中断/超时：丢弃本轮，继续采样
+                // Discard a disconnected or timed-out client request and continue sampling.
             }
             finally
             {
                 server?.Dispose();
             }
 
-            // 3) 每轮至少 500ms，杜绝任何路径下的忙循环
+            // 3) Keep every cycle at least 500 ms long to prevent busy loops.
             var remain = 500 - (int)sw.ElapsedMilliseconds;
             if (remain > 0) Thread.Sleep(remain);
         }
     }
 
-    /// <summary>取 CPU 封装类温度（Tctl/Tdie/Package 优先），全部无效时取最高核心温度。</summary>
+    /// <summary>Prefer CPU Package/Tctl/Tdie temperature; fall back to the highest valid core temperature.</summary>
     private static double? SampleCpuTemp(Computer? computer)
     {
         if (computer is null) return null;
@@ -152,7 +152,7 @@ public static class TempHelperServer
         }
         catch
         {
-            // 写盘失败不影响管道
+            // A failed fallback-file write must not interrupt the pipe service.
         }
     }
 }

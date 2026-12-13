@@ -35,16 +35,16 @@ namespace AsciiChart.Sharp
 
         public string AxisLabelFormat { get; set; } = "0.00";
 
-        /// <summary>固定 Y 下界（与 StickyYRange 配合实现只增不减）。</summary>
+        /// <summary>Fixed Y-axis lower bound; used with StickyYRange for an envelope that only expands.</summary>
         public double? LowerBound { get; set; }
 
-        /// <summary>固定 Y 上界。</summary>
+        /// <summary>Fixed Y-axis upper bound.</summary>
         public double? UpperBound { get; set; }
 
         public AnsiColor AxisColor { get; set; }
 
         public AnsiColor LabelColor { get; set; }
 
-        public AnsiColor[] SeriesColors { get; set; }
+        public AnsiColor[]? SeriesColors { get; set; }
     }
 }

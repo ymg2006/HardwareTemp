@@ -1,8 +1,9 @@
 // Copyright (c) HardwareMonitor. MIT license.
-// 对齐官方 Helpers/SettingsManager.cs 模式。
+// Follow the official Helpers/SettingsManager.cs pattern.
 
 using System.IO;
 using HardwareMonitorExtension.Services;
+using HardwareMonitorExtension.Pages;
 using Microsoft.CommandPalette.Extensions.Toolkit;
 using Windows.Foundation;
 
@@ -11,6 +12,11 @@ namespace HardwareMonitorExtension;
 internal sealed partial class HardwareMonitorSettingsManager : JsonSettingsManager
 {
     private readonly SensorHub _hub;
+    private readonly List<(SensorView View, string Key, ToggleSetting Toggle)> _visibilityToggles = [];
+    private bool _syncingVisibility;
+    private (string?, string?, string?, bool, bool) _savedGeneral;
+    private (string?, string?, string?, bool, bool) GeneralValues =>
+        (_refreshMs.Value, _hotC.Value, _critC.Value, _compactDefault.Value, _mergeLoad.Value);
 
     private static readonly string Namespace = "HardwareMonitorExtension";
 
@@ -66,6 +72,9 @@ internal sealed partial class HardwareMonitorSettingsManager : JsonSettingsManag
         return Path.Combine(directory, "pinned-sensors.json");
     }
 
+    internal static string VisibilityJsonPath() => Path.Combine(
+        Path.GetDirectoryName(SettingsJsonPath())!, "sensor-visibility.json");
+
     public HardwareMonitorSettingsManager(SensorHub hub)
     {
         _hub = hub;
@@ -78,6 +87,25 @@ internal sealed partial class HardwareMonitorSettingsManager : JsonSettingsManag
         Settings.Add(_mergeLoad);
 
         LoadSettings();
+        _savedGeneral = GeneralValues;
+
+        foreach (var view in Enum.GetValues<SensorView>())
+        {
+            foreach (var category in Enum.GetValues<HardwareCategory>())
+                AddVisibilityToggle(view, SensorVisibilityStore.CategoryKey(category), category.ToString());
+            foreach (var type in Enum.GetValues<VisibilitySensorType>())
+                AddVisibilityToggle(view, SensorVisibilityStore.TypeKey(type), SensorVisibilityPage.TypeName(type));
+        }
+        _hub.Visibility.Changed += (_, _) =>
+        {
+            _syncingVisibility = true;
+            try
+            {
+                foreach (var (view, key, toggle) in _visibilityToggles)
+                    toggle.Value = _hub.Visibility.Enabled(view, key);
+            }
+            finally { _syncingVisibility = false; }
+        };
 
         Settings.SettingsChanged += OnSettingsChanged;
         ApplyToHub();
@@ -85,8 +113,26 @@ internal sealed partial class HardwareMonitorSettingsManager : JsonSettingsManag
 
     private void OnSettingsChanged(object sender, Settings e)
     {
-        SaveSettings();
+        if (_syncingVisibility) return;
+        var changes = _visibilityToggles.GroupBy(t => t.View)
+            .Select(g => (View: g.Key, Values: g.Select(t => (t.Key, t.Toggle.Value)).ToArray())).ToArray();
+        foreach (var (view, values) in changes) _hub.Visibility.Set(view, values);
+        if (_savedGeneral != GeneralValues)
+        {
+            SaveSettings();
+            _savedGeneral = GeneralValues;
+        }
         ApplyToHub();
+    }
+
+    private void AddVisibilityToggle(SensorView view, string key, string label)
+    {
+        var toggle = new ToggleSetting(Namespaced($"Visibility.{view}.{key}"),
+            $"{SensorVisibilityPage.ViewName(view)}: {label}",
+            "Visibility only. For individual sensors and Select All, Deselect All or Restore Defaults, open the Sensor visibility command.",
+            _hub.Visibility.Enabled(view, key));
+        _visibilityToggles.Add((view, key, toggle));
+        Settings.Add(toggle);
     }
 
     private void ApplyToHub()
