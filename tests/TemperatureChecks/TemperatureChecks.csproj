@@ -1,13 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <OutputType>Exe</OutputType><TargetFramework>net11.0-windows</TargetFramework><AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <OutputType>Exe</OutputType><TargetFramework>net11.0-windows10.0.26100.0</TargetFramework><AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <PlatformTarget>AnyCPU</PlatformTarget><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="System.Management" />
     <Compile Include="../../TemperatureService/StorageTemperature.cs" Link="StorageTemperature.cs" />
+    <Compile Include="../../TemperatureService/TemperatureSnapshotPump.cs" Link="TemperatureSnapshotPump.cs" />
     <Compile Include="../../HardwareMonitorExtension/TemperatureMonitor/TemperaturePipe.cs" Link="TemperaturePipe.cs" />
     <Compile Include="../../HardwareMonitorExtension/TemperatureMonitor/TemperatureModels.cs" Link="TemperatureModels.cs" />
+    <Compile Include="../../HardwareMonitorExtension/TemperatureMonitor/TemperatureSelection.cs" Link="TemperatureSelection.cs" />
+    <Compile Include="../../HardwareMonitorExtension/TemperatureMonitor/TemperatureChart.cs" Link="TemperatureChart.cs" />
+    <Compile Include="../../HardwareMonitorExtension/TemperatureMonitor/TemperatureGraphPage.cs" Link="TemperatureGraphPage.cs" />
+    <Compile Include="../../HardwareMonitorExtension/TemperatureMonitor/TemperatureSettings.cs" Link="TemperatureSettings.cs" />
     <Compile Include="../../HardwareMonitorExtension/TemperatureMonitor/TemperatureIcons.cs" Link="TemperatureIcons.cs" />
     <Compile Include="../../HardwareMonitorExtension/TemperatureMonitor/TemperatureDockBand.cs" Link="TemperatureDockBand.cs" />
     <Compile Include="../../HardwareMonitorExtension/TemperatureMonitor/SensorsListPage.cs" Link="SensorsListPage.cs" />

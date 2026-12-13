@@ -10,7 +10,7 @@ Open `HardwareMonitor.aip` in Advanced Installer 24.2.1 or newer to edit the x64
 
 The script uses the existing .NET 11 MSIX build with `-SkipInstaller`, so Inno Setup is not required. It verifies the MSIX identity/version/architecture, checks the CMS signature and matching public certificate, stages the payload, updates the MSI version/output name and builds the setup EXE. This signature check does not install certificate trust or replace Windows' full package verification at installation time.
 
-Output: `artifacts/AdvancedInstaller/HardwareMonitorExtension-Setup-0.1.11-x64.exe` for the current version.
+Output: `artifacts/AdvancedInstaller/HardwareMonitorExtension-Setup-0.1.16-x64.exe` for the current version.
 
 Setup bundles the unmodified official [PawnIO 2.2.0 installer](https://github.com/namazso/PawnIO.Setup/releases/tag/2.2.0) as a pre-install prerequisite. A 64-bit HKLM DisplayVersion search preserves existing PawnIO 2.0+ installations. The build downloads only the pinned asset when absent, checks SHA-256 `1F519A22E47187F70A1379A48CA604981C4FCF694F4E65B734AAA74A9FBA3032` and requires its valid official Authenticode signature. Silent setup uses `-install -silent`. A requested driver reboot must be completed before expecting readings. The shared driver is retained on extension uninstall.
 
@@ -31,7 +31,7 @@ MSI compares three version fields. Use an MSIX version ending in `.0`, and incre
 
 1. The setup installs its MSIX and public CER into the installation directory.
 2. The native certificate action runs deferred with LocalSystem privileges and imports the public certificate into Local Machine TrustedPeople.
-3. The native MSIX action runs deferred with user impersonation and registers the extension for the user initiating the MSI transaction.
+3. The attached PowerShell MSIX action runs deferred with user impersonation. It calls Windows `Add-AppxPackage -ForceApplicationShutdown -ErrorAction Stop` to register the bundled extension for the initiating user and fails setup if registration fails. The native Advanced Installer MSIX action rolled back during actual installation testing and is replaced by this action.
 4. Repair reapplies certificate trust and package registration.
 5. Uninstall runs a scoped attached PowerShell action for `HardwareMonitorExtension` with publisher exactly `CN=HardwareMonitor`, in that user's context. It skips MSI major upgrades, so the existing MSIX registration and preferences survive while the new package is updated.
 
@@ -45,8 +45,10 @@ The installer retains the public trust certificate on uninstall because it may b
 - Advanced Installer setup EXE built successfully and passed Advanced Installer's MSI validation.
 - Automated AIP and compiled MSI checks verify x64 architecture, required payloads, absence of PFX, fixed Program Files ancestry for the service executable, automatic LocalSystem account, PawnIO dependency, service lifecycle flags, deferred certificate trust, user impersonation for MSIX registration/removal and upgrade-safe uninstall conditions. AIP checks also verify the pinned PawnIO prerequisite and compatible-version detection.
 - The uninstall script passed a mocked deployment check that excludes packages with another publisher.
-- The EXE was extracted without installation, and its compiled MSI database passed the elevation, user context, native MSIX action, action order and upgrade-condition checks. Repeat with `./installer/Test-AdvancedInstallerProject.ps1 -MsiPath <extracted-msi>`.
+- The EXE was extracted, and its compiled MSI database passed the elevation, user context, MSIX action, action order and upgrade-condition checks. Repeat with `./installer/Test-AdvancedInstallerProject.ps1 -MsiPath <extracted-msi>`.
 
-Build logs are under `artifacts/advanced-installer-*.log`. Actual interactive install, repair, uninstall, rollback, account-switch behavior and version-to-version upgrades have not been run on this workstation. After warning cleanup, the x64 MSIX build completes with zero warnings and zero errors, including symbols generation. The build discovers the installed Visual Studio symbols tool through `vswhere`, excludes interface-only CmdPal metadata from implementation registration harvesting, and uses SDK SignTool to sign the completed package with the password-protected PFX. The package signature matches the supplied CER. The wrapper was rebuilt and the extracted MSI checks passed again.
+Build logs are under `artifacts/temperature-options-*.log`. Complete setup installation and version upgrades were exercised with the existing PawnIO 2.0.1.0 driver. The installed automatic LocalSystem service returned real CPU, GPU and drive readings through the read-only pipe. Repair, uninstall, rollback, account-switch behavior, missing-driver installation and reboot were not exercised. See [the temperature verification report](temperature-verification.md) for separate automated and physical evidence.
+
+The x64 MSIX build completes with zero warnings and zero errors, including symbols generation. The build discovers the installed Visual Studio symbols tool through `vswhere`, excludes interface-only CmdPal metadata from implementation registration harvesting, and uses SDK SignTool to sign the completed package with the password-protected PFX. The package signature matches the supplied CER.
 
 References: [Advanced Installer custom actions](https://docs.advancedinstaller.com/custom-actions-list.html), [custom-action execution context](https://docs.advancedinstaller.com/powershell-automation-icustomaction.html), and [EXE extraction without installation](https://docs.advancedinstaller.com/exe-setup-file.html).

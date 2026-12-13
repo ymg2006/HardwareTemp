@@ -13,6 +13,13 @@ public sealed partial class SensorHub : IDisposable
     private bool _disposed;
     public event EventHandler? SnapshotUpdated;
     public TemperatureSnapshot Snapshot => Volatile.Read(ref _snapshot);
+    internal TemperaturePreferencesStore Preferences { get; private set; } = new();
+    internal void ConfigurePreferences(string path)
+    {
+        Preferences = new(path);
+        Preferences.Changed += (_, _) => SnapshotUpdated?.Invoke(Preferences, EventArgs.Empty);
+    }
+    public string Status { get; private set; } = "Connecting to temperature collector…";
     public void Start()
     {
         lock (_gate)
@@ -28,7 +35,13 @@ public sealed partial class SensorHub : IDisposable
             while (!_stop.IsCancellationRequested)
             {
                 TemperatureSnapshot snapshot;
-                try { snapshot = TemperaturePipe.Read() ?? new(Snapshot.Devices.Select(d => d with { Celsius = null }).ToArray()); }
+                try
+                {
+                    var received = TemperaturePipe.Read();
+                    Status = received is null ? "Waiting for temperature collector. If the service is missing, install or repair the complete setup (MSIX alone omits it). PawnIO alone cannot supply this widget." :
+                        received.Sensors.Count == 0 && !received.Devices.Any(d => d.Celsius is not null) ? "Collector connected, but no thermal measurements were returned. Run the collector diagnostics." : "Temperature collector connected";
+                    snapshot = received ?? TemperatureSnapshot.Empty;
+                }
                 catch { snapshot = new(Snapshot.Devices.Select(d => d with { Celsius = null }).ToArray()); }
                 Volatile.Write(ref _snapshot, snapshot);
                 try { SnapshotUpdated?.Invoke(this, EventArgs.Empty); } catch { }

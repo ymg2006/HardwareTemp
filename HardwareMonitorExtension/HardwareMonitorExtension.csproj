@@ -16,8 +16,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Version>0.1.11.0</Version>
-    <AppxPackageVersion>0.1.11.0</AppxPackageVersion>
+    <Version>6.0</Version>
+    <AppxPackageVersion>0.1.16.0</AppxPackageVersion>
   </PropertyGroup>
 
   <ItemGroup>

@@ -2,21 +2,39 @@
 
 Show **CPU, GPU and HDD temperatures together in one native Command Palette Dock widget**. HDD includes supported hard drives, SATA SSDs, NVMe drives and RAID volumes.
 
-The widget uses PowerToys' standard `WrappedDockItem` and `ListItem` controls: monochrome hardware icons, temperatures such as **45°C**, and short **CPU**, **GPU** or **HDD** labels. Multiple supported devices appear separately inside the same widget. Open it to see device names. Failed readings show **--°C**; devices that never expose a usable drive temperature are omitted.
+The **Temperatures** widget uses PowerToys' standard `WrappedDockItem` and `ListItem` controls: monochrome hardware icons, temperatures such as **45°C**, and short **CPU**, **GPU** or **HDD** labels by default. Multiple supported devices appear separately inside the same widget. Unavailable measurements are omitted; a missing collector produces a clickable diagnostic state instead of an empty widget.
 
-The extension provides only temperature readings. There are no extension-specific settings or controls. The former dashboard, charts, history, alerts, sensor visibility editor, pinned-sensor editor and non-temperature metrics are excluded from the build and package. Earlier source remains for recovery; it is not part of the current product. Existing preference files are left untouched and are no longer read.
+Click the widget to open a native live graph and temperature controls. The graph follows the SVG card used by PowerToys 0.102 Performance Monitor. It retains up to 60 samples **only while the card is open**, clears them on close, and offers **Previous sensor** and **Next sensor** actions in the card and native command menu.
+
+## Temperature sources and visibility
+
+Customization is optional. The default **Device temperatures** mode keeps one preferred CPU, GPU and drive reading per device. The source picker lists only modes supported by currently measured sensors:
+
+- **Highest CPU core**: the hottest individual core, labeled with its name.
+- **Average CPU core**: the mean of detected individual cores, excluding package and aggregate sensors.
+- **All CPU cores**: every detected core.
+- **CPU package / Tctl / Tdie**: available package measurements.
+- **GPU temperatures**: individual GPU core, hotspot and other thermal measurements, including multiple GPUs.
+- **Motherboard and storage**: available board, VRM, chipset and drive measurements.
+- **Custom sensors**: a subset chosen through the native **Choose temperature sensors** command. It includes Select all and Deselect all actions.
+
+Use each Dock item's **Hide this sensor** command or the card's **Hide** buttons. **+ Hidden (N)** opens a shallow picker that restores sensors one by one; the card also has direct restore buttons. Hiding every item leaves a clickable **Restore** state. **Restore defaults** returns to the original device mode and clears custom selections and hidden items. Native extension settings provide Fahrenheit and the warning/critical thresholds (80°C and 90°C by default); thresholds always use Celsius.
+
+The extension stores mode, selected IDs, hidden IDs and remembered labels in `temperature-preferences.json` in its existing per-user settings directory. Writes occur only on user actions. Discovery never overwrites choices, disconnected hardware retains its preferences, and unique labels recover selections if enumeration IDs change. Ambiguous labels never select a different device. An unavailable source temporarily falls back to package, hottest core or another available source without replacing the saved mode. Visibility never changes hardware sampling or Dock pinning.
+
+The former dashboard, persistent history, alerts, full-metric visibility editor, pinned-sensor editor and non-temperature metrics remain excluded from compilation and packaging. Earlier source and preference files are retained for recovery.
 
 ## Install
 
-Build or run the Advanced Installer setup, then reload the extension in Command Palette. Remove the old separate temperature bands and add **CPU, GPU and HDD temperatures** once through PowerToys' native Dock customization.
+Build or run the Advanced Installer setup, then reload the extension in Command Palette if needed. Remove any old separate temperature bands and add **Temperatures** once through PowerToys' native Dock customization.
 
 ```powershell
 ./build-advanced-installer.ps1
 ```
 
-Output: `artifacts/AdvancedInstaller/HardwareMonitorExtension-Setup-0.1.11-x64.exe`.
+Output: `artifacts/AdvancedInstaller/HardwareMonitorExtension-Setup-0.1.16-x64.exe`.
 
-The installer requires no Inno Setup. It installs the extension, a read-only temperature service and the official PawnIO driver when a compatible installation is missing. PowerToys stays unelevated. Version 0.1.11.0 preserves the MSIX identity, publisher and MSI upgrade code. Installing the MSIX alone does not install the service or driver. See [Advanced Installer packaging](docs/advanced-installer.md).
+The installer requires no Inno Setup. It installs the extension, a read-only temperature service and the official PawnIO driver when a compatible installation is missing. PowerToys stays unelevated. Version 0.1.16.0 preserves the MSIX identity, publisher and MSI upgrade code. Installing the MSIX alone does not install the service or driver. See [Advanced Installer packaging](docs/advanced-installer.md).
 
 ## Requirements and sampling
 
@@ -27,7 +45,16 @@ The installer requires no Inno Setup. It installs the extension, a read-only tem
 
 All hardware access lives in one LocalSystem service. It uses LibreHardwareMonitor 0.9.6 with PawnIO for CPU access and normal vendor APIs for GPUs. Read-only Windows storage reliability, temperature-property and NVMe SMART queries fill missing drive data. The extension contains no hardware-monitoring library and only reads fresh snapshots through a local named pipe. It shares those values between the list and the combined Dock widget.
 
-The service samples when requested, at most once per second, and waits while idle. Slow storage queries are cached for ten seconds and invalidated by device notifications. Driver startup precedes service startup. CPU Package/Tctl/Tdie, GPU core and drive composite measurements are preferred. Thresholds, TjMax distances and zero SMART placeholders are never shown as live temperatures. No temperature files are written. The old CPU-only scheduled helper and duplicate in-extension sampling are excluded.
+The service starts at most one sampling operation per second when requested and waits while idle. One serialized worker discovers thermal sensors; the pipe responder remains available while hardware calls finish. Clients receive the latest snapshot with its original timestamp, reject samples older than ten seconds, and see an unavailable state if no fresh measurements exist. Initialization can require a warm-up. Slow storage queries retain their ten-second cadence and device notifications invalidate discovery. Driver startup precedes service startup. CPU Package/Tctl/Tdie, GPU core and drive composite measurements are preferred by default. Thresholds, TjMax distances and zero SMART placeholders are never shown as live temperatures. No temperature files are written. The old CPU-only scheduled helper and duplicate in-extension sampling are excluded.
+
+If every temperature is unavailable, check the installed service first:
+
+```powershell
+Get-Service PawnIO, HardwareMonitorTemperatures
+& "$env:ProgramFiles/HardwareMonitor/TemperatureService/HardwareMonitor.TemperatureService.exe" --pipe-diagnose
+```
+
+The unelevated probe reports connection errors, response latency and the normalized sensor catalog. PawnIO running by itself is insufficient: `HardwareMonitorTemperatures` must also be installed and running. Install the complete setup if it is missing. For backend investigation, run the same executable with `--diagnose` from an elevated terminal to report PawnIO/library versions and direct hardware measurements; routine widget use requires no elevation.
 
 ## Build and verify
 
@@ -35,9 +62,9 @@ The service samples when requested, at most once per second, and waits while idl
 ./verify.ps1
 ```
 
-Verification audits English-only project text, rebuilds the extension and service for x64 and ARM64 with warnings treated as errors, and runs 73 regression checks. An isolated real SYSTEM service test returned CPU, GPU and RAID temperatures to an unelevated client, then stopped and removed the test service. See [the verification report](docs/temperature-verification.md) for evidence and remaining interactive checks.
+Verification audits English-only project text, checks the restricted compile graph, rebuilds the extension and service for x64 and ARM64 with warnings treated as errors, and runs 131 regression checks. These include source modes, fallback, hide/restore, persistence, native card lifecycle and nonblocking snapshot delivery. See [the verification report](docs/temperature-verification.md) for actual hardware evidence and verification limits.
 
-To repeat the privileged integration check explicitly on this laptop, publish the service to `artifacts/PawnIOServiceTest` and run `./installer/Invoke-TemperatureServiceIntegration.ps1`. It prompts for UAC, uses a temporary protected Program Files directory and refuses to modify an existing installed temperature service.
+To run an isolated privileged integration check on supported test hardware, publish the service to `artifacts/PawnIOServiceTest` and run `./installer/Invoke-TemperatureServiceIntegration.ps1`. It prompts for UAC, uses a temporary protected Program Files directory and refuses to modify an existing installed temperature service. Use `--pipe-diagnose` when the real service is already installed.
 
 ## Icons
 

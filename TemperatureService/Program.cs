@@ -28,6 +28,13 @@ if (args is ["--pipe-probe"])
     Console.WriteLine(JsonSerializer.Serialize(TemperaturePipe.Read(), new JsonSerializerOptions { WriteIndented = true }));
     return;
 }
+if (args is ["--pipe-diagnose"])
+{
+    var started = System.Diagnostics.Stopwatch.StartNew();
+    var snapshot = TemperaturePipe.Read(out var error);
+    Console.WriteLine(JsonSerializer.Serialize(new { Error = error, ElapsedMilliseconds = started.ElapsedMilliseconds, Snapshot = snapshot }, new JsonSerializerOptions { WriteIndented = true }));
+    return;
+}
 if (args is ["--serve-once"])
 {
     TemperatureService.Serve(CancellationToken.None, once: true).GetAwaiter().GetResult();
@@ -50,7 +57,12 @@ internal sealed class TemperatureService : ServiceBase
     internal static async Task Serve(CancellationToken stop, bool once = false)
     {
         using var sensors = new SensorService();
-        sensors.Initialize();
+        var initialized = false;
+        using var snapshots = new TemperatureSnapshotPump(() =>
+        {
+            if (!initialized) { sensors.Initialize(); initialized = true; }
+            return sensors.Sample();
+        });
         var security = new PipeSecurity();
         security.SetAccessRuleProtection(true, false);
         security.AddAccessRule(new PipeAccessRule(new SecurityIdentifier(WellKnownSidType.NetworkSid, null),
@@ -59,8 +71,6 @@ internal sealed class TemperatureService : ServiceBase
             PipeAccessRights.FullControl, AccessControlType.Allow));
         security.AddAccessRule(new PipeAccessRule(new SecurityIdentifier(WellKnownSidType.AuthenticatedUserSid, null),
             PipeAccessRights.Read, AccessControlType.Allow));
-        byte[]? payload = null;
-        var lastSample = DateTimeOffset.MinValue;
         while (!stop.IsCancellationRequested)
         {
             try
@@ -69,13 +79,8 @@ internal sealed class TemperatureService : ServiceBase
                     PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.FirstPipeInstance,
                     4096, 4096, security);
                 await pipe.WaitForConnectionAsync(stop).ConfigureAwait(false);
-                // Idle service waits in the kernel; clients share a single sample per second.
-                if (payload is null || DateTimeOffset.UtcNow - lastSample >= TimeSpan.FromSeconds(1))
-                {
-                    var snapshot = sensors.Sample();
-                    lastSample = DateTimeOffset.UtcNow;
-                    payload = JsonSerializer.SerializeToUtf8Bytes(new TemperatureMessage(lastSample, [.. snapshot.Devices]));
-                }
+                // Idle service waits in the kernel; slow hardware cannot hold the pipe open.
+                var payload = snapshots.Read(DateTimeOffset.UtcNow);
                 using var writeTimeout = CancellationTokenSource.CreateLinkedTokenSource(stop);
                 writeTimeout.CancelAfter(TimeSpan.FromSeconds(2));
                 await pipe.WriteAsync(payload, writeTimeout.Token).ConfigureAwait(false);

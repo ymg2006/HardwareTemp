@@ -4,17 +4,20 @@ using System.Text.Json;
 
 namespace HardwareMonitorExtension.Services;
 
-internal sealed record TemperatureMessage(DateTimeOffset SampledAt, TemperatureReading[] Devices);
+internal sealed record TemperatureMessage(DateTimeOffset SampledAt, TemperatureReading[] Devices, ThermalSensor[]? Sensors = null);
 
 /// <summary>Read-only IPC with bounded waits, payload size and sample age.</summary>
 internal static class TemperaturePipe
 {
     internal const string Name = "HardwareMonitor.Temperatures.v1";
     internal const string ServiceName = "HardwareMonitorTemperatures";
-    internal const int MaximumBytes = 65536;
+    internal const int MaximumBytes = 1048576;
 
-    internal static TemperatureSnapshot? Read()
+    internal static TemperatureSnapshot? Read() => Read(out _);
+
+    internal static TemperatureSnapshot? Read(out string? error)
     {
+        error = null;
         try
         {
             using var timeout = new CancellationTokenSource(TimeSpan.FromMilliseconds(1500));
@@ -26,13 +29,15 @@ internal static class TemperaturePipe
             int length;
             while ((length = pipe.ReadAsync(chunk, timeout.Token).AsTask().GetAwaiter().GetResult()) != 0)
             {
-                if (buffer.Length + length > MaximumBytes) return null;
+                if (buffer.Length + length > MaximumBytes) { error = "Collector response exceeds the snapshot size limit."; return null; }
                 buffer.Write(chunk, 0, length);
             }
-            return Decode(buffer.GetBuffer().AsSpan(0, (int)buffer.Length), DateTimeOffset.UtcNow);
+            var snapshot = Decode(buffer.GetBuffer().AsSpan(0, (int)buffer.Length), DateTimeOffset.UtcNow);
+            if (snapshot is null) error = "Collector returned an invalid or stale snapshot.";
+            return snapshot;
         }
         catch (Exception ex) when (ex is IOException or TimeoutException or OperationCanceledException or UnauthorizedAccessException or JsonException)
-        { return null; }
+        { error = ex.GetType().Name + ": " + ex.Message; return null; }
     }
 
     internal static TemperatureSnapshot? Decode(ReadOnlySpan<byte> bytes, DateTimeOffset now)
@@ -46,6 +51,10 @@ internal static class TemperaturePipe
             if (device is null || string.IsNullOrEmpty(device.HardwareId) || !ids.Add(device.HardwareId) ||
                 !Enum.IsDefined(device.Category) ||
                 (device.Celsius is { } value && !TemperaturePolicy.IsValid(device.Category, value))) return null;
-        return new(message.Devices);
+        ids.Clear();
+        foreach (var sensor in message.Sensors ?? [])
+            if (sensor is null || string.IsNullOrEmpty(sensor.Id) || string.IsNullOrEmpty(sensor.Label) || !ids.Add(sensor.Id) ||
+                !ThermalGroups.IsValid(sensor.Group) || !TemperaturePolicy.IsValid(TemperatureCategory.CPU, sensor.Celsius)) return null;
+        return new(message.Devices) { Sensors = message.Sensors ?? [] };
     }
 }

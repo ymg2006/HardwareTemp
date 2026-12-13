@@ -48,7 +48,7 @@ internal sealed class SensorService : IDisposable
         _computer = new Computer
         {
             IsCpuEnabled = true, IsGpuEnabled = true, IsStorageEnabled = true,
-            IsMotherboardEnabled = false, IsMemoryEnabled = false,
+            IsMotherboardEnabled = true, IsMemoryEnabled = true,
             IsNetworkEnabled = false, IsBatteryEnabled = false,
         };
         try { _computer.Open(); }
@@ -69,22 +69,26 @@ internal sealed class SensorService : IDisposable
             _lastStorage = DateTimeOffset.MinValue;
         }
         var devices = new List<TemperatureReading>();
+        var thermal = new List<ThermalSensor>();
         if (_computer is not null)
         {
             foreach (var hardware in Enumerate(_computer.Hardware))
             {
                 var category = CategoryOf(hardware.HardwareType);
-                if (category is null) continue;
                 ISensor? selected = null;
                 var priority = int.MaxValue;
                 double? temperature = null;
+                var firstThermal = thermal.Count;
                 try
                 {
                     hardware.Update();
                     foreach (var sensor in hardware.Sensors)
                     {
                         if (sensor.SensorType != SensorType.Temperature || !TemperaturePolicy.IsMeasurement(sensor.Name) || sensor.Value is not { } value ||
-                            !TemperaturePolicy.IsValid(category.Value, value)) continue;
+                            !TemperaturePolicy.IsValid(category ?? TemperatureCategory.CPU, value)) continue;
+                        thermal.Add(new(sensor.Identifier.ToString(), $"{hardware.Name}: {sensor.Name}",
+                            ThermalGroups.Classify(hardware.HardwareType.ToString(), sensor.Name), value));
+                        if (category is null) continue;
                         var candidate = TemperaturePolicy.Priority(category.Value, sensor.Name);
                         if (candidate > priority || (candidate == priority && selected is not null &&
                             string.CompareOrdinal(sensor.Identifier.ToString(), selected.Identifier.ToString()) >= 0)) continue;
@@ -98,8 +102,9 @@ internal sealed class SensorService : IDisposable
                     // A driver failure shows unavailable, never an old or fabricated value.
                     selected = null;
                     temperature = null;
+                    thermal.RemoveRange(firstThermal, thermal.Count - firstThermal);
                 }
-                devices.Add(new(hardware.Identifier.ToString(), category.Value, hardware.Name,
+                if (category is not null) devices.Add(new(hardware.Identifier.ToString(), category.Value, hardware.Name,
                     selected?.Identifier.ToString() ?? string.Empty, selected?.Name ?? string.Empty, temperature));
             }
         }
@@ -119,6 +124,9 @@ internal sealed class SensorService : IDisposable
                     int.TryParse(d.HardwareId.AsSpan(d.HardwareId.LastIndexOf('/') + 1), out var index) && index == disk.Index);
                 if (existing < 0) devices.Add(disk.Reading);
                 else if (devices[existing].Celsius is null) devices[existing] = disk.Reading;
+                else continue;
+                if (disk.Reading.Celsius is { } value)
+                    thermal.Add(new(disk.Reading.HardwareId + "/temperature", disk.Reading.HardwareName + ": Temperature", "storage", value));
             }
         }
         foreach (var device in devices)
@@ -128,7 +136,7 @@ internal sealed class SensorService : IDisposable
         _supportedDrives.RemoveWhere(id => !devices.Any(d => d.HardwareId == id));
         devices.Sort(static (a, b) => a.Category != b.Category
             ? a.Category.CompareTo(b.Category) : string.CompareOrdinal(a.HardwareId, b.HardwareId));
-        return new(devices);
+        return new(devices) { Sensors = thermal.OrderBy(s => s.Group, StringComparer.Ordinal).ThenBy(s => s.Id, StringComparer.Ordinal).ToArray() };
     }
 
     private static TemperatureCategory? CategoryOf(HardwareType type) => type switch

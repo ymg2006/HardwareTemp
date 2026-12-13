@@ -12,6 +12,25 @@ public sealed record TemperatureReading(string HardwareId, TemperatureCategory C
 public sealed record TemperatureSnapshot(IReadOnlyList<TemperatureReading> Devices)
 {
     public static TemperatureSnapshot Empty { get; } = new([]);
+    public IReadOnlyList<ThermalSensor> Sensors { get; init; } = [];
+}
+
+/// <summary>Stable provider identifier and Celsius measurement; labels are never identifiers.</summary>
+public sealed record ThermalSensor(string Id, string Label, string Group, double Celsius);
+
+public static class ThermalGroups
+{
+    public static bool IsValid(string group) => group is "core" or "package" or "gpu" or "board" or "storage" or "other";
+    public static string Classify(string hardwareType, string name)
+    {
+        if (hardwareType == "Cpu")
+        {
+            if (name.Contains("Package", StringComparison.OrdinalIgnoreCase) || name.Contains("Tctl", StringComparison.OrdinalIgnoreCase) || name.Contains("Tdie", StringComparison.OrdinalIgnoreCase)) return "package";
+            if (System.Text.RegularExpressions.Regex.IsMatch(name, @"\bCore\s*#?\s*\d+", System.Text.RegularExpressions.RegexOptions.IgnoreCase)) return "core";
+        }
+        if (hardwareType.StartsWith("Gpu", StringComparison.Ordinal)) return "gpu";
+        return hardwareType switch { "Storage" => "storage", "Motherboard" or "SuperIO" or "EmbeddedController" => "board", _ => "other" };
+    }
 }
 
 /// <summary>Device temperature selection, independent of sensor enumeration order.</summary>

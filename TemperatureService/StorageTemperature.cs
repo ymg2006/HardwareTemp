@@ -38,7 +38,7 @@ internal static partial class StorageTemperature
             catch (Exception ex) when (ex is ManagementException or COMException or UnauthorizedAccessException or InvalidOperationException) { }
             value ??= ReadDevice(index);
             readings.Add(new(index, new("storage:" + id, TemperatureCategory.HDD, name,
-                "windows:storage-temperature", "Drive temperature", value)));
+                "storage:" + id + "/temperature", "Drive temperature", value)));
         }
         return readings;
     }

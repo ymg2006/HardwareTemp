@@ -3,7 +3,7 @@
     <OutputType>Exe</OutputType><TargetFramework>net11.0-windows</TargetFramework>
     <AssemblyName>HardwareMonitor.TemperatureService</AssemblyName>
     <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks><Version>0.1.11.0</Version>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks><Version>0.1.16.0</Version>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="LibreHardwareMonitorLib" />

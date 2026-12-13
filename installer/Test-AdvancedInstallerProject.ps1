@@ -20,8 +20,8 @@ function CheckActions($Actions, $Sequence) {
     $remove = $Actions | Where-Object Action -eq 'RemoveHardwareMonitorMsix'
     Assert ($trust.Type -eq 3074 -and $trust.Source -eq 'certificateinstaller.exe' -and
         $trust.Target -eq '/add "[APPDIR]HardwareMonitor.cer" machine TrustedPeople') 'Certificate trust must run deferred as SYSTEM.'
-    Assert ($register.Type -eq 1025 -and $register.Source -eq 'msixinstaller.dll' -and
-        $register.Target -eq 'InstallMsix') 'MSIX registration must use the deferred native action with user impersonation.'
+    Assert ($register.Type -eq 1025 -and $register.Source -eq 'PowerShellScriptLauncher.dll' -and
+        $register.Target -eq 'RunPowerShellFileScript') 'MSIX registration must run deferred with user impersonation and fail the transaction on error.'
     Assert ($remove.Type -eq 1025 -and $remove.Source -eq 'PowerShellScriptLauncher.dll') 'Removal must run deferred with user impersonation.'
     $trustSeq = $Sequence | Where-Object Action -eq $trust.Action
     $registerSeq = $Sequence | Where-Object Action -eq $register.Action
@@ -32,6 +32,19 @@ function CheckActions($Actions, $Sequence) {
     Assert ($registerSeq.Condition -match 'NOT Installed' -and $registerSeq.Condition -match 'REMOVE <> "ALL"') 'Registration must run on install and repair, excluding removal.'
 }
 CheckActions $actions $sequence
+$registrationData = [Text.Encoding]::BigEndianUnicode.GetString([Convert]::FromBase64String(
+    ($actions | Where-Object Action -eq 'AI_DATA_SETTER_RegisterHardwareMonitorMsix').Target))
+Assert ($registrationData.Contains('-PackagePath "[APPDIR]HardwareMonitorExtension.msix"') -and
+    $registrationData.Contains('InstallHardwareMonitorPackage.ps1')) 'Registration must pass the installed payload path to the attached script.'
+& {
+    $registeredForTest = [System.Collections.Generic.List[string]]::new()
+    function Add-AppxPackage([string]$Path, [switch]$ForceApplicationShutdown, [string]$ErrorAction) {
+        Assert ($ForceApplicationShutdown -and $ErrorAction -eq 'Stop') 'Registration must replace running extension instances and propagate deployment errors.'
+        $registeredForTest.Add($Path)
+    }
+    & (Join-Path $PSScriptRoot 'Install-HardwareMonitorPackage.ps1') -PackagePath 'expected.msix'
+    Assert ($registeredForTest.Count -eq 1 -and $registeredForTest[0] -eq 'expected.msix') 'Registration must use the supplied package path.'
+}
 $files = @(Rows 'MsiFilesComponent')
 Assert ($files.Count -gt 2) 'The wrapper must contain the MSIX, public certificate and temperature service.'
 Assert (@($files | Where-Object { $_.SourcePath -match '\.pfx$' }).Count -eq 0) 'Private signing material must never be embedded.'

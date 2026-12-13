@@ -22,7 +22,7 @@ try {
     $deadline = [DateTime]::UtcNow.AddSeconds(25)
     while ($samples.Count -lt 3 -and [DateTime]::UtcNow -lt $deadline) {
         $sample = & $probe --pipe-probe | ConvertFrom-Json
-        if ($sample) { $samples += $sample }
+        if ($sample -and $sample.Devices.Count -gt 0) { $samples += $sample }
         Start-Sleep -Milliseconds 1100
     }
     if ($samples.Count -lt 3) { throw 'The SYSTEM service did not return three fresh snapshots.' }
