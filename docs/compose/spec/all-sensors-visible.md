@@ -1,3 +1,5 @@
+> Historical report: superseded by the temperature-only product. See [current verification](../../temperature-verification.md). The features described below are excluded from the current build.
+
 ---
 feature: all-sensors-visible
 status: delivered
@@ -6,34 +8,34 @@ branch: fix/all-sensors-visible
 commits: 60590e2..HEAD
 ---
 
-# 全量可读指标可见（含 CPU 温度）
+# Show all readable metrics, including CPU temperature
 
 ## Report
 
-**What was built** — 采集层不再丢弃 `SensorKind.Other` 与 `0°C` 温度，仅过滤 NaN/非法范围（-50…200）。列表 Default/Compact 均展示快照中的全部指标，处理器温度优先展示，避免「没有 CPU 温度」。ACPI 兜底与峰值统计与采样使用同一温度有效范围。
+**What was built** — Collection retains `SensorKind.Other` and `0°C` temperatures, filtering only non-finite values and temperatures outside -50…200°C. Default and Compact lists show every metric in the snapshot, prioritizing CPU temperatures. ACPI fallback and peak statistics use the same valid temperature range as sampling.
 
-**Verification** — `dotnet build -c Debug -p:Platform=x64 -p:GenerateAppxPackageOnBuild=false -p:EnableMsixTooling=false` → **PASS**（0 error；3 条 AsciiChart 既有 warning）。审阅子代理：Spec T1–T3 通过；无 critical。
+**Verification** — Historical check: `dotnet build -c Debug -p:Platform=x64 -p:GenerateAppxPackageOnBuild=false -p:EnableMsixTooling=false` passed with zero errors and three pre-existing AsciiChart warnings. The original reviewer reported that specification tasks T1–T3 passed, with no critical findings. See the current verification report for subsequent warning cleanup.
 
-**Journey log** — 1) 温度 `<=0` 过滤会误杀首帧/低端读数；2) Compact 的 catch-all 与「全量显示」需求一致，已写入设计而非当 bug；3) 温度有效范围曾散落三处，已统一为 `[-50,200]`。
+**Journey log** — Filtering temperatures `<=0` could discard initial or low readings. Compact mode's catch-all behavior meets the requirement to show all metrics and is intentional. Three separate temperature range checks were unified as `[-50,200]`.
 
 ## [S1] Problem
 
-用户看不到 CPU 温度，且要求 PawnIO/LHM **全部可读项目**都出现。旧逻辑丢弃 `Other`、丢弃温度 `<=0`/`>=150`，Compact 还会截断。
+CPU temperatures were missing, and all readable PawnIO/LHM metrics needed to appear. The old logic discarded `Other`, temperatures `<=0` or `>=150`, and truncated Compact lists.
 
 ## [S2] Design
 
-1. 每个有限数值 LHM 传感器均产出读数；未知类型 → `SensorKind.Other`（保留）。
-2. 温度仅丢弃非有限值与 `<-50` / `>200`。
-3. Default/Compact **全量显示**；Compact 仅将处理器温度排前。
-4. 其余 UI/阈值/Dock 语义不变。
+1. Every LHM sensor with a finite value produces a reading; unknown types remain as `SensorKind.Other`.
+2. Temperature filtering discards only non-finite values and values `<-50` or `>200`.
+3. Default and Compact show all metrics; Compact prioritizes CPU temperatures.
+4. Other UI, threshold and Dock behavior remains unchanged.
 
 ## [S3] Out of Scope
 
-- 不改 asciichart / live-data 写盘 / 版本发布
-- 不新增驱动或管理员权限
+- Changes to asciichart, live-data disk writes or release publishing.
+- Additional drivers or administrator permissions.
 
 ## Tasks
 
-- [x] T1: 放开 SensorService 对 Other 与低温值的丢弃 — acceptance: 有限值均进入 Snapshot (covers: S2)
-- [x] T2: FilterForLayout 全量显示、保留 CPU 温度 — acceptance: 列表项数 == Snapshot (covers: S2; depends: T1)
-- [x] T3: 构建验证 — acceptance: 编译 0 error (covers: S2; depends: T2)
+- [x] T1: Retain Other sensors and low temperatures in SensorService — acceptance: finite readings enter the snapshot (covers: S2).
+- [x] T2: Show all metrics and retain CPU temperatures in FilterForLayout — acceptance: list count equals snapshot count (covers: S2; depends: T1).
+- [x] T3: Verify the build — acceptance: compilation completes with zero errors (covers: S2; depends: T2).

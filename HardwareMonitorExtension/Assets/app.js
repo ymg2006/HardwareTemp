@@ -19,20 +19,20 @@
   }
 
   const demoSensors = () => [
-    mk("cpu-pkg", "处理器", "CPU 封装温度", "CPU 封装", "temperature", "°C", 48, "demo · 模拟"),
-    mk("cpu-core", "处理器", "CPU 核心均温", "CPU 核心", "temperature", "°C", 46, "demo · 模拟"),
-    mk("cpu-load", "处理器", "CPU 总占用", "CPU", "load", "%", 18, "demo · 模拟"),
-    mk("cpu-ppt", "处理器", "CPU 封装功率", "CPU 功率", "power", "W", 28, "demo · 模拟"),
-    mk("cpu-freq", "处理器", "CPU 核心频率", "CPU 频率", "clock", "MHz", 3200, "demo · 模拟"),
-    mk("gpu-core", "显卡", "GPU 核心温度", "GPU 核心", "temperature", "°C", 44, "demo · 模拟"),
-    mk("gpu-hot", "显卡", "GPU Hot Spot", "GPU 热点", "temperature", "°C", 52, "demo · 模拟"),
-    mk("gpu-load", "显卡", "GPU 核心占用", "GPU", "load", "%", 12, "demo · 模拟"),
-    mk("gpu-power", "显卡", "GPU 功耗", "GPU 功率", "power", "W", 22, "demo · 模拟"),
-    mk("ssd-temp", "存储", "SSD 温度", "SSD 温度", "temperature", "°C", 37, "demo · 模拟"),
-    mk("ssd-read", "存储", "SSD 读取速率", "SSD 读", "data", "MB/s", 12, "demo · 模拟"),
-    mk("mb-temp", "主板", "主板温度", "主板", "temperature", "°C", 35, "demo · 模拟"),
-    mk("cpu-fan", "主板", "CPU 风扇转速", "CPU 风扇", "fan", "RPM", 900, "demo · 模拟"),
-    mk("mem-load", "内存", "内存占用", "内存", "load", "%", 42, "demo · 模拟"),
+    mk("cpu-pkg", "CPU", "CPU package temperature", "CPU package", "temperature", "°C", 48, "Demo · simulated"),
+    mk("cpu-core", "CPU", "CPU average core temperature", "CPU core", "temperature", "°C", 46, "Demo · simulated"),
+    mk("cpu-load", "CPU", "CPU total load", "CPU", "load", "%", 18, "Demo · simulated"),
+    mk("cpu-ppt", "CPU", "CPU package power", "CPU power", "power", "W", 28, "Demo · simulated"),
+    mk("cpu-freq", "CPU", "CPU core clock", "CPU clock", "clock", "MHz", 3200, "Demo · simulated"),
+    mk("gpu-core", "GPU", "GPU core temperature", "GPU core", "temperature", "°C", 44, "Demo · simulated"),
+    mk("gpu-hot", "GPU", "GPU Hot Spot", "GPU hot spot", "temperature", "°C", 52, "Demo · simulated"),
+    mk("gpu-load", "GPU", "GPU core load", "GPU", "load", "%", 12, "Demo · simulated"),
+    mk("gpu-power", "GPU", "GPU power", "GPU power", "power", "W", 22, "Demo · simulated"),
+    mk("ssd-temp", "Storage", "SSD temperature", "SSD temperature", "temperature", "°C", 37, "Demo · simulated"),
+    mk("ssd-read", "Storage", "SSD read rate", "SSD read", "data", "MB/s", 12, "Demo · simulated"),
+    mk("mb-temp", "Motherboard", "Motherboard temperature", "Motherboard", "temperature", "°C", 35, "Demo · simulated"),
+    mk("cpu-fan", "Motherboard", "CPU fan speed", "CPU fan", "fan", "RPM", 900, "Demo · simulated"),
+    mk("mem-load", "Memory", "Memory load", "Memory", "load", "%", 42, "Demo · simulated"),
   ];
 
   const state = {
@@ -73,7 +73,7 @@
 
   function shortOf(s) {
     if (s.short) return s.short;
-    const n = s.name || s.id || "读数";
+    const n = s.name || s.id || "Reading";
     return n.length > 10 ? n.slice(0, 10) : n;
   }
 
@@ -83,7 +83,7 @@
 
     const next = live.sensors.map((s) => ({
       id: s.id,
-      group: s.group || "其他",
+      group: s.group || "Other",
       name: s.name || s.id,
       short: shortOf(s),
       kind: normalizeKind(s.kind),
@@ -133,8 +133,8 @@
       if (applyLive()) render();
       // Mark data stale after eight seconds without updates, while retaining the last snapshot.
       if (state.live && Date.now() - state.lastLiveTs > 8000) {
-        $("metaLine").textContent = "真实数据已停更（请保持扩展运行）· 最后 " +
-          (state.last ? state.last.toLocaleTimeString("zh-CN", { hour12: false }) : "—");
+        $("metaLine").textContent = "Live updates stopped (keep the extension running) · Last update " +
+          (state.last ? state.last.toLocaleTimeString("en-US", { hour12: false }) : "—");
       }
     };
     tag.onerror = () => { tag.remove(); };
@@ -318,7 +318,7 @@
     drawSeries(g.ctx, s.history, color, g.w, g.h, 8, forced);
     $("chartTitle").textContent = s.name;
     const mn = Math.min(...s.history), mx = Math.max(...s.history);
-    $("chartStats").textContent = `${fmt(s)} · ${mn.toFixed(0)}–${mx.toFixed(0)} · ${s.history.length} 点`;
+    $("chartStats").textContent = `${fmt(s)} · ${mn.toFixed(0)}–${mx.toFixed(0)} · ${s.history.length} points`;
     $("chartLegend").innerHTML = `<span><i style="background:${color}"></i>${s.short}</span><span>${s.source}</span>`;
   }
 
@@ -350,32 +350,32 @@
   }
 
   function render() {
-    const cpuT = pick("cpu-pkg") || pickByGroup("处理器", "temperature")[0];
-    const cpuP = pick("cpu-ppt") || pickByGroup("处理器", "power")[0];
-    const cpuL = pick("cpu-load") || pickByGroup("处理器", "load")[0];
-    const gpuT = pick("gpu-core") || pickByGroup("显卡", "temperature")[0];
-    const diskT = pick("ssd-temp") || pickByGroup("存储", "temperature")[0];
+    const cpuT = pick("cpu-pkg") || pickByGroup("CPU", "temperature")[0];
+    const cpuP = pick("cpu-ppt") || pickByGroup("CPU", "power")[0];
+    const cpuL = pick("cpu-load") || pickByGroup("CPU", "load")[0];
+    const gpuT = pick("gpu-core") || pickByGroup("GPU", "temperature")[0];
+    const diskT = pick("ssd-temp") || pickByGroup("Storage", "temperature")[0];
     const fan = pick("cpu-fan") || state.sensors.find((s) => s.kind === "fan");
-    const mb = pick("mb-temp") || pickByGroup("主板", "temperature")[0];
-    const mem = pick("mem-load") || pickByGroup("内存", "load")[0];
+    const mb = pick("mb-temp") || pickByGroup("Motherboard", "temperature")[0];
+    const mem = pick("mem-load") || pickByGroup("Memory", "load")[0];
 
     const kpis = [
-      ["CPU 温", cpuT, COLORS.cpu],
-      ["CPU 功率", cpuP, COLORS.power],
-      ["CPU 占用", cpuL, COLORS.load],
-      ["GPU 温", gpuT, COLORS.gpu],
-      ["SSD 温", diskT, COLORS.disk],
-      ["风扇", fan, COLORS.fan],
-      ["主板", mb, COLORS.board],
-      ["内存", mem, COLORS.mem],
+      ["CPU temp", cpuT, COLORS.cpu],
+      ["CPU power", cpuP, COLORS.power],
+      ["CPU load", cpuL, COLORS.load],
+      ["GPU temp", gpuT, COLORS.gpu],
+      ["SSD temp", diskT, COLORS.disk],
+      ["Fan", fan, COLORS.fan],
+      ["Motherboard", mb, COLORS.board],
+      ["Memory", mem, COLORS.mem],
     ];
     $("kpis").innerHTML = kpis.map(([label, s, c]) =>
       `<div class="kpi"><b style="color:${c}">${s ? fmt(s) : "—"}</b><small>${label}</small></div>`
     ).join("");
 
-    const mode = state.live ? "真实数据 · PawnIO/LHM" : "演示数据（未检测到 live-data.js）";
-    $("metaLine").textContent = (state.last ? `更新 ${state.last.toLocaleTimeString("zh-CN", { hour12: false })} · ` : "") +
-      `${state.sensors.length} 项 · ${mode}${state.paused ? " · 已暂停" : ""}`;
+    const mode = state.live ? "Live data · PawnIO/LHM" : "Demo data (live-data.js not detected)";
+    $("metaLine").textContent = (state.last ? `Updated ${state.last.toLocaleTimeString("en-US", { hour12: false })} · ` : "") +
+      `${state.sensors.length} sensors · ${mode}${state.paused ? " · Paused" : ""}`;
     $("listCount").textContent = String(state.sensors.length);
     $("dockMode").textContent = state.compact ? "Compact" : "Default";
 
@@ -397,7 +397,7 @@
     if (state.compact) {
       list = state.sensors.filter((s) =>
         ["temperature", "load", "power"].includes(s.kind) &&
-        ["处理器", "显卡", "存储", "主板", "内存"].includes(s.group)
+        ["CPU", "GPU", "Storage", "Motherboard", "Memory"].includes(s.group)
       ).slice(0, 16);
     }
     $("sensorList").innerHTML = list.map(rowHtml).join("");
@@ -410,24 +410,24 @@
       ).join("");
     };
 
-    const cpuItems = pickByGroup("处理器").slice(0, 6);
+    const cpuItems = pickByGroup("CPU").slice(0, 6);
     drawMini("cpuMini", cpuItems.map((s) => s.id));
     fillRows("cpuRows", cpuItems);
     $("cpuNow").textContent = cpuT ? fmt(cpuT) : "—";
 
-    const gpuItems = pickByGroup("显卡").slice(0, 6);
+    const gpuItems = pickByGroup("GPU").slice(0, 6);
     drawMini("gpuMini", gpuItems.map((s) => s.id));
     fillRows("gpuRows", gpuItems);
     $("gpuNow").textContent = gpuT ? fmt(gpuT) : "—";
 
-    const diskItems = pickByGroup("存储").slice(0, 6);
+    const diskItems = pickByGroup("Storage").slice(0, 6);
     drawMini("diskMini", diskItems.map((s) => s.id));
     fillRows("diskRows", diskItems);
     $("diskNow").textContent = diskT ? fmt(diskT) : "—";
 
     const miscItems = [
       mb, fan, mem,
-      ...state.sensors.filter((s) => s.group === "主板" || s.group === "内存").slice(0, 6)
+      ...state.sensors.filter((s) => s.group === "Motherboard" || s.group === "Memory").slice(0, 6)
     ].filter(Boolean);
     const miscUnique = [];
     const seen = new Set();
@@ -444,7 +444,7 @@
         <td>${s.kind}</td>
         <td class="mono">${fmt(s)}</td>
         <td style="color:var(--muted);font-size:11px">${s.source}</td>
-        <td><button type="button" class="pin ${pinned ? "on" : ""}" data-pin="${s.id}">${pinned ? "已固定" : "固定"}</button></td>
+        <td><button type="button" class="pin ${pinned ? "on" : ""}" data-pin="${s.id}">${pinned ? "Pinned" : "Pin"}</button></td>
       </tr>`;
     }).join("");
   }
@@ -474,7 +474,7 @@
   $("pauseBtn").addEventListener("click", () => {
     state.paused = !state.paused;
     $("pauseBtn").classList.toggle("on", state.paused);
-    $("pauseBtn").textContent = state.paused ? "恢复" : "暂停";
+    $("pauseBtn").textContent = state.paused ? "Resume" : "Pause";
     render();
   });
   $("sensorList").addEventListener("click", (e) => {

@@ -109,11 +109,11 @@ public sealed class PinnedSensorStore
             }
 
             // Prefer CPU package temperature and the first GPU temperature.
-            AddPreferred(list.Where(s => s.Group == "处理器" && s.Kind == SensorKind.Temperature)
-                .OrderByDescending(s => s.ShortLabel.Contains("封装", StringComparison.Ordinal)), 1);
-            AddPreferred(list.Where(s => s.Group == "处理器" && s.Kind == SensorKind.Load), 1);
-            AddPreferred(list.Where(s => s.Group == "显卡" && s.Kind == SensorKind.Temperature), 1);
-            AddPreferred(list.Where(s => s.Group == "显卡" && s.Kind == SensorKind.Load), 1);
+            AddPreferred(list.Where(s => s.Group == "CPU" && s.Kind == SensorKind.Temperature)
+                .OrderByDescending(s => s.ShortLabel.Contains("Package", StringComparison.OrdinalIgnoreCase)), 1);
+            AddPreferred(list.Where(s => s.Group == "CPU" && s.Kind == SensorKind.Load), 1);
+            AddPreferred(list.Where(s => s.Group == "GPU" && s.Kind == SensorKind.Temperature), 1);
+            AddPreferred(list.Where(s => s.Group == "GPU" && s.Kind == SensorKind.Load), 1);
 
             // Fall back to temperature/load readings when a GPU or preferred readings are unavailable.
             if (picks.Count < 2)

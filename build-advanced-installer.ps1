@@ -76,6 +76,25 @@ New-Item -ItemType Directory -Force $payloadDir | Out-Null
 Copy-Item -LiteralPath $msixPath -Destination (Join-Path $payloadDir 'HardwareMonitorExtension.msix') -Force
 Copy-Item -LiteralPath $cerPath -Destination (Join-Path $payloadDir 'HardwareMonitor.cer') -Force
 
+# Pin the official prerequisite. Preserve existing compatible PawnIO installations at setup time.
+$pawnIoPath = Join-Path $payloadDir 'PawnIO_setup.exe'
+if (-not (Test-Path -LiteralPath $pawnIoPath)) {
+    Invoke-WebRequest 'https://github.com/namazso/PawnIO.Setup/releases/download/2.2.0/PawnIO_setup.exe' -OutFile $pawnIoPath
+}
+$pawnIoHash = '1F519A22E47187F70A1379A48CA604981C4FCF694F4E65B734AAA74A9FBA3032'
+if ((Get-FileHash -LiteralPath $pawnIoPath -Algorithm SHA256).Hash -ne $pawnIoHash) {
+    throw 'PawnIO prerequisite checksum does not match the pinned official release.'
+}
+$pawnIoSignature = Get-AuthenticodeSignature -LiteralPath $pawnIoPath
+if ($pawnIoSignature.Status -ne 'Valid' -or $pawnIoSignature.SignerCertificate.Subject -notmatch 'CN=namazso\.eu(?:,|$)') {
+    throw 'PawnIO prerequisite must have a valid official Authenticode signature.'
+}
+& dotnet publish (Join-Path $repo 'TemperatureService/TemperatureService.csproj') -c $Configuration -r win-x64 `
+    --self-contained true -p:Platform=x64 -warnaserror -o (Join-Path $payloadDir 'TemperatureService')
+if ($LASTEXITCODE -ne 0) { throw 'Temperature service publish failed.' }
+& $AdvancedInstallerPath /edit $projectFile /RefreshSync
+if ($LASTEXITCODE -ne 0) { throw 'Temperature service payload synchronization failed.' }
+
 & $AdvancedInstallerPath /edit $projectFile /SetVersion $msiVersion
 if ($LASTEXITCODE -ne 0) { throw 'Advanced Installer could not update the project version.' }
 & $AdvancedInstallerPath /edit $projectFile /SetPackageName "HardwareMonitorExtension-Setup-$msiVersion-x64.exe"

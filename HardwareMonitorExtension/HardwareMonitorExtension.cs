@@ -25,5 +25,9 @@ public sealed partial class HardwareMonitorExtension : IExtension, IDisposable
         _ => null,
     };
 
-    public void Dispose() => _extensionDisposedEvent.Set();
+    public void Dispose()
+    {
+        try { _provider.Dispose(); }
+        finally { _extensionDisposedEvent.Set(); }
+    }
 }

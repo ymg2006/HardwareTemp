@@ -14,13 +14,6 @@ public class Program
     [MTAThread]
     public static void Main(string[] args)
     {
-        // The SYSTEM scheduled task uses -TempHelper to sample CPU temperatures and serve the named pipe.
-        if (args.Length > 0 && args[0] == "-TempHelper")
-        {
-            TempHelperServer.Run();
-            return;
-        }
-
         if (args.Length == 0 || args[0] != "-RegisterProcessAsComServer")
         {
             Console.WriteLine("Not being launched as a Extension... exiting.");

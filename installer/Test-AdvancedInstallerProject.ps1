@@ -33,12 +33,38 @@ function CheckActions($Actions, $Sequence) {
 }
 CheckActions $actions $sequence
 $files = @(Rows 'MsiFilesComponent')
-Assert ($files.Count -eq 2) 'The wrapper must contain exactly the MSIX and public certificate.'
+Assert ($files.Count -gt 2) 'The wrapper must contain the MSIX, public certificate and temperature service.'
 Assert (@($files | Where-Object { $_.SourcePath -match '\.pfx$' }).Count -eq 0) 'Private signing material must never be embedded.'
 foreach ($file in $files) {
-    Assert ($file.SourcePath -in @('installer\payload\HardwareMonitorExtension.msix', 'installer\payload\HardwareMonitor.cer')) 'Unexpected installer payload.'
+    Assert ($file.SourcePath -in @('installer\payload\HardwareMonitorExtension.msix', 'installer\payload\HardwareMonitor.cer') -or
+        $file.SourcePath.StartsWith('installer\payload\TemperatureService\')) 'Unexpected installer payload.'
     Assert (Test-Path -LiteralPath (Join-Path $repo $file.SourcePath)) "Missing payload: $($file.SourcePath)"
 }
+function CheckService($Services, $Controls, $Components, $Directories) {
+    $service = @($Services | Where-Object Name -eq 'HardwareMonitorTemperatures')
+    Assert ($service.Count -eq 1 -and $service.ServiceType -eq 16 -and $service.StartType -eq 2 -and
+        -not $service.StartName) 'The collector must be one automatic LocalSystem service.'
+    Assert ($service.Dependencies -match 'PawnIO') 'The driver must start before the collector.'
+    $control = $Controls | Where-Object Name -eq 'HardwareMonitorTemperatures'
+    Assert ($control.Event -eq 163 -and $control.Wait -eq 1) 'MSI must start the service on install, stop before file updates, and stop/remove on uninstall.'
+    $component = $Components | Where-Object Component -eq $service.Component_
+    Assert ($component.KeyPath -eq 'HardwareMonitor.TemperatureService.exe') 'The service component must use its executable as key path.'
+    $directoryId = $component.Directory_
+    $visited = [System.Collections.Generic.HashSet[string]]::new()
+    while ($directoryId -ne 'ProgramFiles64Folder') {
+        Assert ($directoryId -and $directoryId -ne 'APPDIR' -and $visited.Add($directoryId)) 'The SYSTEM executable must reside under a fixed Program Files folder.'
+        $directoryId = ($Directories | Where-Object Directory -eq $directoryId).Directory_Parent
+    }
+}
+CheckService @(Rows 'MsiServInstComponent') @(Rows 'MsiServCtrlComponent') @(Rows 'MsiCompsComponent') @(Rows 'MsiDirsComponent')
+$prerequisite = @(Rows 'PreReqComponent' | Where-Object DisplayName -eq 'PawnIO')
+$search = @(Rows 'PreReqSearchComponent' | Where-Object Prereq -eq $prerequisite.PrereqKey)
+Assert ($prerequisite.Count -eq 1 -and $prerequisite.SetupFileUrl -eq 'installer\payload\PawnIO_setup.exe' -and
+    $prerequisite.NoUiComLine -eq '-install -silent') 'Setup must bundle the official PawnIO installer as a prerequisite.'
+Assert ($search.SearchString -eq 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\PawnIO\DisplayVersion' -and
+    $search.VerMin -eq '2.0.0') 'Setup must preserve existing compatible PawnIO installations.'
+Assert ((Get-FileHash (Join-Path $repo $prerequisite.SetupFileUrl) -Algorithm SHA256).Hash -eq
+    '1F519A22E47187F70A1379A48CA604981C4FCF694F4E65B734AAA74A9FBA3032') 'The PawnIO prerequisite must match its pinned official hash.'
 $build = Rows 'BuildComponent'
 Assert ($build.MsiPackageType -eq 'x64' -and $build.FilesInsideExe -eq 'true') 'The setup must be a self-contained x64 EXE.'
 
@@ -74,6 +100,10 @@ if ($MsiPath) {
     $compiledActions = @(Query 'SELECT `Action`, `Type`, `Source`, `Target` FROM `CustomAction`' @('Action', 'Type', 'Source', 'Target'))
     $compiledSequence = @(Query 'SELECT `Action`, `Condition`, `Sequence` FROM `InstallExecuteSequence`' @('Action', 'Condition', 'Sequence'))
     CheckActions $compiledActions $compiledSequence
+    CheckService @(Query 'SELECT `Name`, `ServiceType`, `StartType`, `StartName`, `Dependencies`, `Component_` FROM `ServiceInstall`' @('Name','ServiceType','StartType','StartName','Dependencies','Component_')) `
+        @(Query 'SELECT `Name`, `Event`, `Wait` FROM `ServiceControl`' @('Name','Event','Wait')) `
+        @(Query 'SELECT `Component`, `Directory_`, `KeyPath` FROM `Component`' @('Component','Directory_','KeyPath')) `
+        @(Query 'SELECT `Directory`, `Directory_Parent` FROM `Directory`' @('Directory','Directory_Parent'))
     Write-Host 'Compiled MSI action checks passed.'
 }
 Write-Host 'Advanced Installer project and scoped removal checks passed.'

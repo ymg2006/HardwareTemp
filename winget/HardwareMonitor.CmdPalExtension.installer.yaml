@@ -2,9 +2,12 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
 
 PackageIdentifier: zhang-astronaut.HardwareMonitorCmdPal
-PackageVersion: 0.1.7.0
+PackageVersion: 0.1.11.0
 InstallerLocale: en-US
-InstallerType: inno
+InstallerType: exe
+InstallerSwitches:
+  Silent: /exenoui /qn /norestart
+  SilentWithProgress: /exenoui /qb /norestart
 Scope: machine
 InstallModes:
 - interactive
@@ -13,7 +16,7 @@ InstallModes:
 UpgradeBehavior: install
 Installers:
 - Architecture: x64
-  InstallerUrl: https://github.com/zhang-astronaut/HardwareMonitorCmdPal/releases/download/v0.1.7.0/HardwareMonitorExtension-Setup-0.1.7.0-x64.exe
-  InstallerSha256: 180ED5D5A8B8A066C2D1C3A7AE740AC94DD28AA7F356FE7E92B6282A1F8D8CD2
+  InstallerUrl: https://github.com/zhang-astronaut/HardwareMonitorCmdPal/releases/download/v0.1.11.0/HardwareMonitorExtension-Setup-0.1.11-x64.exe
+  InstallerSha256: EEC524DC6EAB010C497CE4F9DF52F53E538AC6FBD057B6D18C54C8857DDBF66C
 ManifestType: installer
 ManifestVersion: 1.6.0

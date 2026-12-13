@@ -32,8 +32,8 @@ function dashboard(sensors) {
   return { element, update(next) { window.__HW_LIVE__ = { sensors: next }; interval(); },
     removed: () => removed };
 }
-const cpu = { id: 'cpu-pkg', group: '处理器', name: 'CPU temperature', short: 'CPU', kind: 'temperature', value: 42, history: [40, 42] };
-const gpu = { id: 'gpu-core', group: '显卡', name: 'GPU temperature', short: 'GPU', kind: 'temperature', value: 50, history: [49, 50] };
+const cpu = { id: 'cpu-pkg', group: 'CPU', name: 'CPU temperature', short: 'CPU', kind: 'temperature', value: 42, history: [40, 42] };
+const gpu = { id: 'gpu-core', group: 'GPU', name: 'GPU temperature', short: 'GPU', kind: 'temperature', value: 50, history: [49, 50] };
 
 test('Deselect All clears every dashboard surface and accepts an empty live snapshot', () => {
   const app = dashboard([cpu, gpu]);

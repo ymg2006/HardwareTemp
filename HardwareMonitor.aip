@@ -7,15 +7,16 @@
   <COMPONENT cid="caphyon.advinst.msicomp.MsiPropsComponent">
     <ROW Property="AI_BITMAP_DISPLAY_MODE" Value="0"/>
     <ROW Property="AI_FINDEXE_TITLE" Value="Select the installation package for [|ProductName]" ValueLocId="AI.Property.FindExeTitle"/>
+    <ROW Property="AI_PREREQ_REPAIR_ENABLED" MultiBuildValue="DefaultBuild:1"/>
     <ROW Property="ALLUSERS" Value="1"/>
     <ROW Property="ARPCOMMENTS" Value="This installer database contains the logic and data required to install [|ProductName]." ValueLocId="*"/>
     <ROW Property="ARPNOREPAIR" MultiBuildValue="DefaultBuild:1"/>
     <ROW Property="Manufacturer" Value="HardwareMonitor"/>
     <ROW Property="MsiLogging" MultiBuildValue="DefaultBuild:vp"/>
-    <ROW Property="ProductCode" Value="1033:{B33B032E-3EA4-46C6-8E10-588D90803913} " Type="16"/>
+    <ROW Property="ProductCode" Value="1033:{92B1C4F8-A745-4FB2-A98A-308D4548CB45} " Type="16"/>
     <ROW Property="ProductLanguage" Value="1033"/>
     <ROW Property="ProductName" Value="Hardware Monitor (Command Palette)"/>
-    <ROW Property="ProductVersion" Value="0.1.7" Options="32"/>
+    <ROW Property="ProductVersion" Value="0.1.11" Options="32"/>
     <ROW Property="SecureCustomProperties" Value="OLDPRODUCTS;AI_NEWERPRODUCTFOUND;AI_SETUPEXEPATH;SETUPEXEDIR"/>
     <ROW Property="UpgradeCode" Value="{184CDDC0-F9C4-4227-A0F0-1DB9EC63C6AF}"/>
     <ROW Property="WindowsType9X" MultiBuildValue="DefaultBuild:Windows 9x/ME" ValueLocId="-"/>
@@ -31,13 +32,229 @@
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.MsiDirsComponent">
     <ROW Directory="APPDIR" Directory_Parent="TARGETDIR" DefaultDir="APPDIR:." IsPseudoRoot="1" DirectoryOptions="3"/>
+    <ROW Directory="HardwareMonitor_Dir" Directory_Parent="ProgramFiles64Folder" DefaultDir="HARDWA~1|HardwareMonitor"/>
+    <ROW Directory="ProgramFiles64Folder" Directory_Parent="TARGETDIR" DefaultDir="PROGRA~1|ProgramFiles64Folder" IsPseudoRoot="1"/>
     <ROW Directory="TARGETDIR" DefaultDir="SourceDir"/>
+    <ROW Directory="TemperatureService_1_Dir" Directory_Parent="TemperatureService_Dir" DefaultDir=".:TEMPER~1|TemperatureService"/>
+    <ROW Directory="TemperatureService_Dir" Directory_Parent="HardwareMonitor_Dir" DefaultDir="TEMPER~1|TemperatureService"/>
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.MsiCompsComponent">
     <ROW Component="AI_ExePath" ComponentId="{BA630A37-419F-49D6-B78A-B775A7A25176}" Directory_="APPDIR" Attributes="260" KeyPath="AI_ExePath"/>
     <ROW Component="APPDIR" ComponentId="{AA306293-7ECB-4A1E-9F3A-5CC52A7AA690}" Directory_="APPDIR" Attributes="0"/>
+    <ROW Component="BlackSharp.Core.dll" ComponentId="{F7C13C7C-4DA4-4031-A9BF-A960EE50EDD1}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="BlackSharp.Core.dll"/>
+    <ROW Component="DiskInfoToolkit.dll" ComponentId="{A522758A-4CD3-4322-9BD7-F4EB359BAEB3}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="DiskInfoToolkit.dll"/>
+    <ROW Component="HardwareMonitor.TemperatureService.deps.json" ComponentId="{69BA87D7-CE11-4E4D-A504-6127DDD24240}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="HardwareMonitor.TemperatureService.deps.json" Type="0"/>
+    <ROW Component="HardwareMonitor.TemperatureService.dll" ComponentId="{34B9AD1C-3BFF-4607-A93F-EF70DAA92C3F}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="HardwareMonitor.TemperatureService.dll"/>
+    <ROW Component="HardwareMonitor.TemperatureService.exe" ComponentId="{FE55A5A9-D8C8-4772-A894-A4FE488E1AA1}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="HardwareMonitor.TemperatureService.exe"/>
     <ROW Component="HardwareMonitorExtension.msix" ComponentId="{C14C765F-7DDF-4DA2-975C-2931A72D36B7}" Directory_="APPDIR" Attributes="0" KeyPath="HardwareMonitorExtension.msix" Type="0"/>
+    <ROW Component="HidSharp.dll" ComponentId="{0CB79CAA-F83D-4778-91A0-2CD03301A492}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="HidSharp.dll"/>
+    <ROW Component="LibreHardwareMonitorLib.dll" ComponentId="{66EDB56F-C61A-4620-A8AD-7D950DF33D97}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="LibreHardwareMonitorLib.dll"/>
+    <ROW Component="Microsoft.CSharp.dll" ComponentId="{B2BF51F6-085D-4E59-BBF6-0EA46DBB8133}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="Microsoft.CSharp.dll"/>
+    <ROW Component="Microsoft.DiaSymReader.Native.amd64.dll" ComponentId="{3EE385DC-78CB-4407-9EA7-2047F302BAD3}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="Microsoft.DiaSymReader.Native.amd64.dll"/>
+    <ROW Component="Microsoft.Extensions.Caching.Abstractions.dll" ComponentId="{1B7EC41D-82B2-4C42-A9A5-491FB03D3F1F}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="Microsoft.Extensions.Caching.Abstractions.dll"/>
+    <ROW Component="Microsoft.Extensions.Configuration.Abstractions.dll" ComponentId="{C35D8CBA-6F2E-43F2-9137-F36A251EBDE4}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="Microsoft.Extensions.Configuration.Abstractions.dll"/>
+    <ROW Component="Microsoft.Extensions.DependencyInjection.Abstractions.dll" ComponentId="{9FA3952A-31BB-4E32-89DE-447ACEB41A86}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="Microsoft.Extensions.DependencyInjection.Abstractions.dll"/>
+    <ROW Component="Microsoft.Extensions.Diagnostics.Abstractions.dll" ComponentId="{7DFEA2AE-E73F-44F0-91D4-0B0898C17DB3}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="Microsoft.Extensions.Diagnostics.Abstractions.dll"/>
+    <ROW Component="Microsoft.Extensions.FileProviders.Abstractions.dll" ComponentId="{25512115-EBDD-4D6F-895B-C09B35BBE4CF}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="Microsoft.Extensions.FileProviders.Abstractions.dll"/>
+    <ROW Component="Microsoft.Extensions.Hosting.Abstractions.dll" ComponentId="{308869FB-568A-47FF-83F8-7B3D348FFA21}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="Microsoft.Extensions.Hosting.Abstractions.dll"/>
+    <ROW Component="Microsoft.Extensions.Logging.Abstractions.dll" ComponentId="{4AAF923D-F560-4A61-B688-5DDCC556FFA5}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="Microsoft.Extensions.Logging.Abstractions.dll"/>
+    <ROW Component="Microsoft.Extensions.Options.dll" ComponentId="{8C8405FF-79F2-4599-8BD9-39E673351FD3}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="Microsoft.Extensions.Options.dll"/>
+    <ROW Component="Microsoft.Extensions.Primitives.dll" ComponentId="{67916B75-A393-4D32-8778-972953BDFB67}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="Microsoft.Extensions.Primitives.dll"/>
+    <ROW Component="Microsoft.VisualBasic.Core.dll" ComponentId="{F68A59AD-0037-418B-98AB-9B3DC0DD06D5}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="Microsoft.VisualBasic.Core.dll"/>
+    <ROW Component="Microsoft.VisualBasic.dll" ComponentId="{FB9115DD-469F-40D5-9162-509364A7AE5C}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="Microsoft.VisualBasic.dll"/>
+    <ROW Component="Microsoft.Win32.Primitives.dll" ComponentId="{F14EA450-15B8-451F-BE10-3FE89FA76EC2}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="Microsoft.Win32.Primitives.dll"/>
+    <ROW Component="Microsoft.Win32.Registry.dll" ComponentId="{FC4D44AA-FC92-4228-92BA-7E8CDFE7FCBB}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="Microsoft.Win32.Registry.dll"/>
+    <ROW Component="Mono.Posix.NETStandard.dll" ComponentId="{AF026300-4625-478C-B0A5-675B3BD8FF9E}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="Mono.Posix.NETStandard.dll"/>
+    <ROW Component="MonoPosixHelper.dll" ComponentId="{EA0CADEC-91A6-4D80-B6CA-BDD91BBB0313}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="MonoPosixHelper.dll"/>
     <ROW Component="ProductInformation" ComponentId="{315E3E8D-3C04-48C7-8CEC-267287CF5421}" Directory_="APPDIR" Attributes="260" KeyPath="Version"/>
+    <ROW Component="RAMSPDToolkitNDD.dll" ComponentId="{5560B0A4-D093-42A5-8829-1ECCBA3F0E8A}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="RAMSPDToolkitNDD.dll"/>
+    <ROW Component="System.AppContext.dll" ComponentId="{48E5DA57-580D-4B10-B328-7D0EF51E8735}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.AppContext.dll"/>
+    <ROW Component="System.Buffers.dll" ComponentId="{9A4310B4-1C4D-414F-BCC1-59BCB3C69C03}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Buffers.dll"/>
+    <ROW Component="System.CodeDom.dll" ComponentId="{75696EE5-DC85-4086-AD01-A193DB8290FB}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.CodeDom.dll"/>
+    <ROW Component="System.Collections.Concurrent.dll" ComponentId="{033928A8-DB92-437F-A736-AC58A252B65D}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Collections.Concurrent.dll"/>
+    <ROW Component="System.Collections.Immutable.dll" ComponentId="{BB72539B-8E6D-4355-9736-A64CADC6CE1D}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Collections.Immutable.dll"/>
+    <ROW Component="System.Collections.NonGeneric.dll" ComponentId="{52B5FA64-86CF-4C44-8CC8-D64E723FF8FD}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Collections.NonGeneric.dll"/>
+    <ROW Component="System.Collections.Specialized.dll" ComponentId="{4CEFCF4E-2FEF-4F88-A213-8D0ABFE00505}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Collections.Specialized.dll"/>
+    <ROW Component="System.Collections.dll" ComponentId="{3C1CB7F5-511E-4B44-8D8A-92D60437B0A6}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Collections.dll"/>
+    <ROW Component="System.ComponentModel.Annotations.dll" ComponentId="{C5C3F8BC-435F-4687-AFEF-987280915035}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.ComponentModel.Annotations.dll"/>
+    <ROW Component="System.ComponentModel.DataAnnotations.dll" ComponentId="{E73FD7D4-9EBF-47D2-963F-3B974428922F}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.ComponentModel.DataAnnotations.dll"/>
+    <ROW Component="System.ComponentModel.EventBasedAsync.dll" ComponentId="{63C561B0-5B5E-4F1B-9C3A-A875A9514D6F}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.ComponentModel.EventBasedAsync.dll"/>
+    <ROW Component="System.ComponentModel.Primitives.dll" ComponentId="{E66EB9FD-0B8B-44A2-B26F-05422B84AE84}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.ComponentModel.Primitives.dll"/>
+    <ROW Component="System.ComponentModel.TypeConverter.dll" ComponentId="{6430EF6E-C2C8-4DE7-B4CE-E192C8EEBEAB}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.ComponentModel.TypeConverter.dll"/>
+    <ROW Component="System.ComponentModel.dll" ComponentId="{6D171873-AB75-4446-AA8B-4114F561BCBF}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.ComponentModel.dll"/>
+    <ROW Component="System.Configuration.dll" ComponentId="{1A7FCB06-5967-45D7-B6CD-6EB3306A0EE1}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Configuration.dll"/>
+    <ROW Component="System.Console.dll" ComponentId="{6FCA70B0-9DE7-4C02-8E8E-E42379E2D4F4}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Console.dll"/>
+    <ROW Component="System.Core.dll" ComponentId="{73D0E2A0-F67B-4888-B463-3239FBC184A8}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Core.dll"/>
+    <ROW Component="System.Data.Common.dll" ComponentId="{A1A249AB-2C97-49C1-9103-AA0877728DF2}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Data.Common.dll"/>
+    <ROW Component="System.Data.DataSetExtensions.dll" ComponentId="{D272C0D5-F0F9-4820-84FB-03552CCBF65A}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Data.DataSetExtensions.dll"/>
+    <ROW Component="System.Data.dll" ComponentId="{B2050334-6C74-4BE5-BED1-5CA5AA39B950}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Data.dll"/>
+    <ROW Component="System.Diagnostics.Contracts.dll" ComponentId="{3942781D-DED7-4FD9-841B-4CCE746DBFCC}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Diagnostics.Contracts.dll"/>
+    <ROW Component="System.Diagnostics.Debug.dll" ComponentId="{B013313B-1A14-4AE0-9D3E-5C61E15DDD07}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Diagnostics.Debug.dll"/>
+    <ROW Component="System.Diagnostics.DiagnosticSource.dll" ComponentId="{71D8D05B-780D-49F9-BEDF-4B597D0F0950}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Diagnostics.DiagnosticSource.dll"/>
+    <ROW Component="System.Diagnostics.EventLog.Messages.dll" ComponentId="{5D50A340-F0D5-4135-AF28-1992D2F27B09}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Diagnostics.EventLog.Messages.dll"/>
+    <ROW Component="System.Diagnostics.EventLog.dll" ComponentId="{DBE55F1D-FD1E-4B57-BE0F-58FBF960A870}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Diagnostics.EventLog.dll"/>
+    <ROW Component="System.Diagnostics.FileVersionInfo.dll" ComponentId="{745661E5-2618-475E-AE09-144627E47B16}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Diagnostics.FileVersionInfo.dll"/>
+    <ROW Component="System.Diagnostics.Process.dll" ComponentId="{6FEC6EDE-AFDB-4BFF-969D-3BD6142A87FE}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Diagnostics.Process.dll"/>
+    <ROW Component="System.Diagnostics.StackTrace.dll" ComponentId="{1204B1D4-0105-4C27-A6F2-145C7002968F}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Diagnostics.StackTrace.dll"/>
+    <ROW Component="System.Diagnostics.TextWriterTraceListener.dll" ComponentId="{EF79213F-BD77-4214-A79F-B12BECDA363E}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Diagnostics.TextWriterTraceListener.dll"/>
+    <ROW Component="System.Diagnostics.Tools.dll" ComponentId="{668351A2-20AE-45F7-9791-979B0F031A3D}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Diagnostics.Tools.dll"/>
+    <ROW Component="System.Diagnostics.TraceSource.dll" ComponentId="{36B48A81-3568-4B7B-992F-8D40595FDE9F}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Diagnostics.TraceSource.dll"/>
+    <ROW Component="System.Diagnostics.Tracing.dll" ComponentId="{ED5C5701-7A52-4162-AC66-D771A61B5899}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Diagnostics.Tracing.dll"/>
+    <ROW Component="System.Drawing.Primitives.dll" ComponentId="{36102E7F-58EC-4E6A-BC01-676711394B61}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Drawing.Primitives.dll"/>
+    <ROW Component="System.Drawing.dll" ComponentId="{D269ABCE-749F-4B0F-ADDA-4F63616868F3}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Drawing.dll"/>
+    <ROW Component="System.Dynamic.Runtime.dll" ComponentId="{314D508F-17FB-4CD6-882C-B205F260FC73}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Dynamic.Runtime.dll"/>
+    <ROW Component="System.Formats.Asn1.dll" ComponentId="{D9DA09A4-0442-456D-AE79-48019A83F7AE}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Formats.Asn1.dll"/>
+    <ROW Component="System.Formats.Tar.dll" ComponentId="{6AB874A5-C8A2-430C-81FD-D3BA2FBF9348}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Formats.Tar.dll"/>
+    <ROW Component="System.Globalization.Calendars.dll" ComponentId="{0658827F-1148-40FB-8965-3D7C1536E705}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Globalization.Calendars.dll"/>
+    <ROW Component="System.Globalization.Extensions.dll" ComponentId="{BDFF7A83-4144-4E1A-8144-B39E412AF2E3}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Globalization.Extensions.dll"/>
+    <ROW Component="System.Globalization.dll" ComponentId="{A42DC1D2-7583-410E-B694-4CF9759BB978}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Globalization.dll"/>
+    <ROW Component="System.IO.Compression.Brotli.dll" ComponentId="{A51C462E-7F5E-4762-BF49-D1242F3D3BDC}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.IO.Compression.Brotli.dll"/>
+    <ROW Component="System.IO.Compression.FileSystem.dll" ComponentId="{29D924B0-CD86-4393-A74F-6B59BC283F42}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.IO.Compression.FileSystem.dll"/>
+    <ROW Component="System.IO.Compression.Native.dll" ComponentId="{F55B3F57-6B1F-4528-9ACB-D4D8A689F892}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.IO.Compression.Native.dll"/>
+    <ROW Component="System.IO.Compression.ZipFile.dll" ComponentId="{55E78B93-72A3-445F-8C1C-9247B03228FE}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.IO.Compression.ZipFile.dll"/>
+    <ROW Component="System.IO.Compression.dll" ComponentId="{4779172E-4FD6-48CD-B93D-1273D57BB5A8}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.IO.Compression.dll"/>
+    <ROW Component="System.IO.FileSystem.AccessControl.dll" ComponentId="{C01FDBBF-DF86-4A29-9E73-0B929F737A9C}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.IO.FileSystem.AccessControl.dll"/>
+    <ROW Component="System.IO.FileSystem.DriveInfo.dll" ComponentId="{2FA82926-6860-432A-8C85-D0CA4A3E91BB}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.IO.FileSystem.DriveInfo.dll"/>
+    <ROW Component="System.IO.FileSystem.Primitives.dll" ComponentId="{212AEA0C-90EE-4DD8-A8BB-96EB9D29FC48}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.IO.FileSystem.Primitives.dll"/>
+    <ROW Component="System.IO.FileSystem.Watcher.dll" ComponentId="{2822EAAA-9307-4044-9332-8A9532D5448F}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.IO.FileSystem.Watcher.dll"/>
+    <ROW Component="System.IO.FileSystem.dll" ComponentId="{01F26A80-CE56-41E3-A6CF-EFC66F26173D}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.IO.FileSystem.dll"/>
+    <ROW Component="System.IO.IsolatedStorage.dll" ComponentId="{6153C89F-4797-4459-A5C8-0325C792F65A}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.IO.IsolatedStorage.dll"/>
+    <ROW Component="System.IO.MemoryMappedFiles.dll" ComponentId="{41BF620A-4527-47FE-9947-729428B5E107}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.IO.MemoryMappedFiles.dll"/>
+    <ROW Component="System.IO.Pipelines.dll" ComponentId="{72E03D17-063C-4B22-92F0-7AC7311DD158}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.IO.Pipelines.dll"/>
+    <ROW Component="System.IO.Pipes.AccessControl.dll" ComponentId="{A77F3A6A-3945-4C44-A005-65E71C2483EC}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.IO.Pipes.AccessControl.dll"/>
+    <ROW Component="System.IO.Pipes.dll" ComponentId="{613F0043-9D22-4010-A354-4B9C3E5DE49F}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.IO.Pipes.dll"/>
+    <ROW Component="System.IO.Ports.dll" ComponentId="{34A4AEAD-C33B-4F50-864E-6A48C0AC5EB1}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.IO.Ports.dll"/>
+    <ROW Component="System.IO.UnmanagedMemoryStream.dll" ComponentId="{9914E995-E272-4F37-A0C4-06FA8B3A6B3D}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.IO.UnmanagedMemoryStream.dll"/>
+    <ROW Component="System.IO.dll" ComponentId="{A5D613DC-098E-4713-A1DF-FF2304B35BE9}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.IO.dll"/>
+    <ROW Component="System.Linq.AsyncEnumerable.dll" ComponentId="{FDB88BCE-0D5D-49CC-A6C8-25950DFF3E2A}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Linq.AsyncEnumerable.dll"/>
+    <ROW Component="System.Linq.Expressions.dll" ComponentId="{5D04DA82-C1B2-4E57-9279-654484BD7858}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Linq.Expressions.dll"/>
+    <ROW Component="System.Linq.Parallel.dll" ComponentId="{5CBC9DEB-1616-4369-88AD-DF609122443D}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Linq.Parallel.dll"/>
+    <ROW Component="System.Linq.Queryable.dll" ComponentId="{040F8D75-04EE-47AA-B84A-DB0B62A8F552}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Linq.Queryable.dll"/>
+    <ROW Component="System.Linq.dll" ComponentId="{3421A247-8503-4479-91CA-1FA703F22807}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Linq.dll"/>
+    <ROW Component="System.Management.dll" ComponentId="{E1405C36-5F07-4EA3-AEB2-81176F580B15}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Management.dll"/>
+    <ROW Component="System.Memory.dll" ComponentId="{4422A4A8-C0C4-4A89-9A1E-133A05B1A5C0}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Memory.dll"/>
+    <ROW Component="System.Net.Http.Json.dll" ComponentId="{7243821C-9941-4735-AE24-9AE512D89903}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Net.Http.Json.dll"/>
+    <ROW Component="System.Net.Http.dll" ComponentId="{7622033E-7484-480C-8FD0-D68475DA836F}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Net.Http.dll"/>
+    <ROW Component="System.Net.HttpListener.dll" ComponentId="{2F8C478F-0EEF-4A53-9727-B5A0B3CCEA7F}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Net.HttpListener.dll"/>
+    <ROW Component="System.Net.Mail.dll" ComponentId="{6E514A31-985D-4B2C-BA18-1BF371767369}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Net.Mail.dll"/>
+    <ROW Component="System.Net.NameResolution.dll" ComponentId="{55678CD2-853A-42DC-93A4-CEEFE6AAB7F7}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Net.NameResolution.dll"/>
+    <ROW Component="System.Net.NetworkInformation.dll" ComponentId="{79FE9F1C-8E49-455C-99C8-249F3F5779E1}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Net.NetworkInformation.dll"/>
+    <ROW Component="System.Net.Ping.dll" ComponentId="{D63A022D-D016-4836-A517-C70A24E71ECC}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Net.Ping.dll"/>
+    <ROW Component="System.Net.Primitives.dll" ComponentId="{A3E1ACAE-46D0-4234-85DE-56284664F4A8}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Net.Primitives.dll"/>
+    <ROW Component="System.Net.Quic.dll" ComponentId="{977E3FFA-5585-4C98-AC40-9718EF1F1F4B}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Net.Quic.dll"/>
+    <ROW Component="System.Net.Requests.dll" ComponentId="{BEDCF917-B547-4430-9DB4-FB0FB40983FF}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Net.Requests.dll"/>
+    <ROW Component="System.Net.Security.dll" ComponentId="{6F21960D-6354-47FF-A42B-F241D58FC5CB}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Net.Security.dll"/>
+    <ROW Component="System.Net.ServerSentEvents.dll" ComponentId="{5A2FDEC8-AB5E-43FD-A6EB-ECB8B63E4C96}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Net.ServerSentEvents.dll"/>
+    <ROW Component="System.Net.ServicePoint.dll" ComponentId="{71039CBA-D6B4-41BE-B001-51347F4C6D8D}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Net.ServicePoint.dll"/>
+    <ROW Component="System.Net.Sockets.dll" ComponentId="{350CC1A7-E887-4A9B-B763-6E83B1E0E6E2}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Net.Sockets.dll"/>
+    <ROW Component="System.Net.WebClient.dll" ComponentId="{EC18DF80-C6D1-4249-9682-B8B8902B0010}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Net.WebClient.dll"/>
+    <ROW Component="System.Net.WebHeaderCollection.dll" ComponentId="{F371E185-CE7C-4552-A799-40A71BB60C6E}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Net.WebHeaderCollection.dll"/>
+    <ROW Component="System.Net.WebProxy.dll" ComponentId="{3B32FBE2-5B9A-4A28-8850-2BF1FDF01069}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Net.WebProxy.dll"/>
+    <ROW Component="System.Net.WebSockets.Client.dll" ComponentId="{758198D5-58DA-48F4-B846-1B7B43CE8DBD}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Net.WebSockets.Client.dll"/>
+    <ROW Component="System.Net.WebSockets.dll" ComponentId="{B707E86D-5DD0-41D1-BF15-48E3CEFB74AC}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Net.WebSockets.dll"/>
+    <ROW Component="System.Net.dll" ComponentId="{4B019CBA-7629-4E19-B82E-8BB5A81D5520}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Net.dll"/>
+    <ROW Component="System.Numerics.Vectors.dll" ComponentId="{FBD9E432-D5EA-4549-BD00-A8E16FA8A8ED}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Numerics.Vectors.dll"/>
+    <ROW Component="System.Numerics.dll" ComponentId="{9A000645-86AA-445C-AAC9-F61570C7F531}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Numerics.dll"/>
+    <ROW Component="System.ObjectModel.dll" ComponentId="{3739C918-06BD-478C-AA25-FF8B82267AD2}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.ObjectModel.dll"/>
+    <ROW Component="System.Private.CoreLib.dll" ComponentId="{3AEA1021-6732-4229-B95C-1580A86BA0C8}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Private.CoreLib.dll"/>
+    <ROW Component="System.Private.DataContractSerialization.dll" ComponentId="{85A930DC-7600-4E22-96FD-0A78CDBCFB10}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Private.DataContractSerialization.dll"/>
+    <ROW Component="System.Private.Uri.dll" ComponentId="{E375B17B-48CB-4A37-B354-DC7C1E535A5B}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Private.Uri.dll"/>
+    <ROW Component="System.Private.Xml.Linq.dll" ComponentId="{F9C41C0E-45A9-423E-B924-2AE051C33A4B}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Private.Xml.Linq.dll"/>
+    <ROW Component="System.Private.Xml.dll" ComponentId="{CC45508F-6077-4435-9C7C-6298C35BB9F4}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Private.Xml.dll"/>
+    <ROW Component="System.Reflection.DispatchProxy.dll" ComponentId="{7AD58474-CA09-4C03-8F1F-423CA0243912}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Reflection.DispatchProxy.dll"/>
+    <ROW Component="System.Reflection.Emit.ILGeneration.dll" ComponentId="{7B8784E2-3988-4199-A3C9-1422F96A71B7}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Reflection.Emit.ILGeneration.dll"/>
+    <ROW Component="System.Reflection.Emit.Lightweight.dll" ComponentId="{B146A968-E0A9-4DD7-B4E4-4DF6FD647891}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Reflection.Emit.Lightweight.dll"/>
+    <ROW Component="System.Reflection.Emit.dll" ComponentId="{0EA21CA7-20E6-4C4A-A765-F08CF3BEB51A}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Reflection.Emit.dll"/>
+    <ROW Component="System.Reflection.Extensions.dll" ComponentId="{9C94E4B4-62B3-4845-A898-4A422987B547}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Reflection.Extensions.dll"/>
+    <ROW Component="System.Reflection.Metadata.dll" ComponentId="{B1B55DAD-1568-4167-A796-CDB9A2BE5568}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Reflection.Metadata.dll"/>
+    <ROW Component="System.Reflection.Primitives.dll" ComponentId="{BADEEB3A-A71A-4225-98D4-84D1E0EFA3F0}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Reflection.Primitives.dll"/>
+    <ROW Component="System.Reflection.TypeExtensions.dll" ComponentId="{CB619604-150C-40F2-B8BE-86BC020F4D58}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Reflection.TypeExtensions.dll"/>
+    <ROW Component="System.Reflection.dll" ComponentId="{2B78B4D2-6301-4770-9CDF-ED3BFB21D23F}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Reflection.dll"/>
+    <ROW Component="System.Resources.Reader.dll" ComponentId="{A3FB8C0A-91D4-4479-AF75-B53601F1D704}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Resources.Reader.dll"/>
+    <ROW Component="System.Resources.ResourceManager.dll" ComponentId="{F375477B-EACF-46E7-8989-16344ED3A98E}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Resources.ResourceManager.dll"/>
+    <ROW Component="System.Resources.Writer.dll" ComponentId="{800EC1BF-E005-4E25-8DC2-DDE901F294D4}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Resources.Writer.dll"/>
+    <ROW Component="System.Runtime.CompilerServices.Unsafe.dll" ComponentId="{64F4BB4B-3C8F-4438-9B89-DF4052181EC9}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Runtime.CompilerServices.Unsafe.dll"/>
+    <ROW Component="System.Runtime.CompilerServices.VisualC.dll" ComponentId="{C1D91CE1-BDF6-4EE9-986E-81AF0C6EFE7F}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Runtime.CompilerServices.VisualC.dll"/>
+    <ROW Component="System.Runtime.Extensions.dll" ComponentId="{9E81800A-A579-476B-94F6-96BD0AE62A30}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Runtime.Extensions.dll"/>
+    <ROW Component="System.Runtime.Handles.dll" ComponentId="{D5E2521B-4B04-4012-9442-1B2708650140}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Runtime.Handles.dll"/>
+    <ROW Component="System.Runtime.InteropServices.JavaScript.dll" ComponentId="{1DE11999-D7A9-4429-BCF8-6B6432BB4C28}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Runtime.InteropServices.JavaScript.dll"/>
+    <ROW Component="System.Runtime.InteropServices.RuntimeInformation.dll" ComponentId="{E96F0DB5-A431-445A-890F-B9CCEDC4E751}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Runtime.InteropServices.RuntimeInformation.dll"/>
+    <ROW Component="System.Runtime.InteropServices.dll" ComponentId="{40CA71EB-06D7-43DA-AD23-6CAE1FD2F27D}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Runtime.InteropServices.dll"/>
+    <ROW Component="System.Runtime.Intrinsics.dll" ComponentId="{3ED46312-C686-44B8-B7F0-E6BA1FBF7C79}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Runtime.Intrinsics.dll"/>
+    <ROW Component="System.Runtime.Loader.dll" ComponentId="{CCFB7A17-D12E-40E4-92E4-55E8B83850A2}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Runtime.Loader.dll"/>
+    <ROW Component="System.Runtime.Numerics.dll" ComponentId="{D904316A-93CB-4CCD-9AD6-3D41075972C1}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Runtime.Numerics.dll"/>
+    <ROW Component="System.Runtime.Serialization.Formatters.dll" ComponentId="{C0F89D4F-8FF8-4F4F-B747-2C3400FF6431}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Runtime.Serialization.Formatters.dll"/>
+    <ROW Component="System.Runtime.Serialization.Json.dll" ComponentId="{1C76C2D1-1BD3-475D-B20B-BF1C32AE9155}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Runtime.Serialization.Json.dll"/>
+    <ROW Component="System.Runtime.Serialization.Primitives.dll" ComponentId="{0EE62D5B-316B-45FC-8546-EF7350083FEC}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Runtime.Serialization.Primitives.dll"/>
+    <ROW Component="System.Runtime.Serialization.Xml.dll" ComponentId="{3E2278EF-E694-4094-B681-E4C898BA3506}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Runtime.Serialization.Xml.dll"/>
+    <ROW Component="System.Runtime.Serialization.dll" ComponentId="{DAEF829E-220E-4A2B-9399-F6DBEC402CDD}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Runtime.Serialization.dll"/>
+    <ROW Component="System.Runtime.dll" ComponentId="{048E5551-FAEE-4D48-AD7B-DF87233152C5}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Runtime.dll"/>
+    <ROW Component="System.Security.AccessControl.dll" ComponentId="{EEDE4E1C-BB8C-4209-8CEB-43944E1BDE3F}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Security.AccessControl.dll"/>
+    <ROW Component="System.Security.Claims.dll" ComponentId="{3404FC09-FEC0-4AD4-B1EC-D45300B89D59}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Security.Claims.dll"/>
+    <ROW Component="System.Security.Cryptography.Algorithms.dll" ComponentId="{785D20E4-B141-4EFD-99A2-4870E5FC65AF}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Security.Cryptography.Algorithms.dll"/>
+    <ROW Component="System.Security.Cryptography.Cng.dll" ComponentId="{4ABBFFF0-602A-473C-9ACD-E0114990C8C3}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Security.Cryptography.Cng.dll"/>
+    <ROW Component="System.Security.Cryptography.Csp.dll" ComponentId="{68A09018-6431-4366-8664-468CB030D858}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Security.Cryptography.Csp.dll"/>
+    <ROW Component="System.Security.Cryptography.Encoding.dll" ComponentId="{77EFD4BC-2A01-4A8C-A547-DF42F9988C2C}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Security.Cryptography.Encoding.dll"/>
+    <ROW Component="System.Security.Cryptography.OpenSsl.dll" ComponentId="{11E15873-2B2F-460C-BD6D-987ECEB3374F}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Security.Cryptography.OpenSsl.dll"/>
+    <ROW Component="System.Security.Cryptography.Primitives.dll" ComponentId="{4AAEF12C-C91A-4F38-BD2A-2C476CCA2D95}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Security.Cryptography.Primitives.dll"/>
+    <ROW Component="System.Security.Cryptography.X509Certificates.dll" ComponentId="{C0ECAC35-715D-4F3C-B671-3C56284341B1}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Security.Cryptography.X509Certificates.dll"/>
+    <ROW Component="System.Security.Cryptography.dll" ComponentId="{FBBA6F6C-6F0A-4963-9E5C-2392C7E08ACF}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Security.Cryptography.dll"/>
+    <ROW Component="System.Security.Principal.Windows.dll" ComponentId="{52ADD883-8516-4E0D-9FE5-61FFBD679A32}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Security.Principal.Windows.dll"/>
+    <ROW Component="System.Security.Principal.dll" ComponentId="{7EC941BB-3180-482F-870B-717E74C26F36}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Security.Principal.dll"/>
+    <ROW Component="System.Security.SecureString.dll" ComponentId="{3975AB64-B7D7-48B9-8B9A-2884FF74EFB0}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Security.SecureString.dll"/>
+    <ROW Component="System.Security.dll" ComponentId="{2E8654EB-07EE-4A8C-88EE-62DCE61EE0B3}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Security.dll"/>
+    <ROW Component="System.ServiceModel.Web.dll" ComponentId="{1B83E609-C4D5-4602-BF39-BDE48F46B1C7}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.ServiceModel.Web.dll"/>
+    <ROW Component="System.ServiceProcess.ServiceController.dll" ComponentId="{1D21A472-CA85-49AF-8C11-6766CFD7DD99}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.ServiceProcess.ServiceController.dll"/>
+    <ROW Component="System.ServiceProcess.dll" ComponentId="{8421473F-10C2-45EB-A9B8-A16D36FADE51}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.ServiceProcess.dll"/>
+    <ROW Component="System.Text.Encoding.CodePages.dll" ComponentId="{B1AB40AA-6039-4DC2-BE5D-EA5B03DABD11}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Text.Encoding.CodePages.dll"/>
+    <ROW Component="System.Text.Encoding.Extensions.dll" ComponentId="{6E454159-3B5D-46CA-9347-5F95270AEBB9}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Text.Encoding.Extensions.dll"/>
+    <ROW Component="System.Text.Encoding.dll" ComponentId="{220E089D-1E64-4B9C-8C50-27AD46042C6E}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Text.Encoding.dll"/>
+    <ROW Component="System.Text.Encodings.Web.dll" ComponentId="{32BFB8FC-B8BB-42D6-9D6E-4331BCB7E981}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Text.Encodings.Web.dll"/>
+    <ROW Component="System.Text.Json.dll" ComponentId="{1C4B5333-0363-43D3-BAB8-78EA88FB6890}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Text.Json.dll"/>
+    <ROW Component="System.Text.RegularExpressions.dll" ComponentId="{2C7E6601-6DCC-428B-89EF-3B7D99E81D3F}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Text.RegularExpressions.dll"/>
+    <ROW Component="System.Threading.AccessControl.dll" ComponentId="{685A082B-246F-4FCC-A636-1C6041352513}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Threading.AccessControl.dll"/>
+    <ROW Component="System.Threading.Channels.dll" ComponentId="{7620C915-3E35-489B-980B-5766C1B066F5}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Threading.Channels.dll"/>
+    <ROW Component="System.Threading.Overlapped.dll" ComponentId="{1003F9A0-F214-4836-9A75-BC3BC4273318}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Threading.Overlapped.dll"/>
+    <ROW Component="System.Threading.Tasks.Dataflow.dll" ComponentId="{3BEA14B6-15B1-4D76-BFC8-3D73DDC40A05}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Threading.Tasks.Dataflow.dll"/>
+    <ROW Component="System.Threading.Tasks.Extensions.dll" ComponentId="{29187F5B-F0F6-4BA6-89BD-60216FAE03F4}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Threading.Tasks.Extensions.dll"/>
+    <ROW Component="System.Threading.Tasks.Parallel.dll" ComponentId="{A36DC97C-883B-4E33-B9B6-AE29B3EA9A44}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Threading.Tasks.Parallel.dll"/>
+    <ROW Component="System.Threading.Tasks.dll" ComponentId="{C9A7FC1C-ED7B-4EC5-AB83-65CC68F50BFA}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Threading.Tasks.dll"/>
+    <ROW Component="System.Threading.Thread.dll" ComponentId="{DE9D8D89-D6EE-41DE-BAFC-47A99C53EB0E}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Threading.Thread.dll"/>
+    <ROW Component="System.Threading.ThreadPool.dll" ComponentId="{E66D7751-B3A8-4BB2-BB0A-E53D739A5C98}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Threading.ThreadPool.dll"/>
+    <ROW Component="System.Threading.Timer.dll" ComponentId="{FC51F279-3EBA-44E9-A28F-343A87FBBC9A}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Threading.Timer.dll"/>
+    <ROW Component="System.Threading.dll" ComponentId="{39D14A47-1105-4FCE-9821-5E29C2F2A9B5}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Threading.dll"/>
+    <ROW Component="System.Transactions.Local.dll" ComponentId="{C7EF66CC-DD7C-4A4B-A975-83DB8EB74A50}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Transactions.Local.dll"/>
+    <ROW Component="System.Transactions.dll" ComponentId="{BB99F8D3-DAC4-41F4-A50F-9FC22205F68F}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Transactions.dll"/>
+    <ROW Component="System.ValueTuple.dll" ComponentId="{4CB6D70B-2933-4F1A-B132-1E53E9F26368}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.ValueTuple.dll"/>
+    <ROW Component="System.Web.HttpUtility.dll" ComponentId="{84BF40FC-4053-4607-BC94-E27FD601F5A2}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Web.HttpUtility.dll"/>
+    <ROW Component="System.Web.dll" ComponentId="{0FABC1B7-33B4-4947-9AA7-A9BCC77AD776}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Web.dll"/>
+    <ROW Component="System.Windows.dll" ComponentId="{A955AD65-419C-4D8B-B802-C7F1DED87F85}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Windows.dll"/>
+    <ROW Component="System.Xml.Linq.dll" ComponentId="{D9F0B2B6-2FE5-4019-BF67-F050128C930A}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Xml.Linq.dll"/>
+    <ROW Component="System.Xml.ReaderWriter.dll" ComponentId="{F33EA861-3DA8-4C2F-A5C4-FEF2AA6E8441}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Xml.ReaderWriter.dll"/>
+    <ROW Component="System.Xml.Serialization.dll" ComponentId="{689867ED-D25A-4FD2-9E64-2A4E66FCEDC3}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Xml.Serialization.dll"/>
+    <ROW Component="System.Xml.XDocument.dll" ComponentId="{DF9B7445-F2C7-4436-A228-C5583DF84290}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Xml.XDocument.dll"/>
+    <ROW Component="System.Xml.XPath.XDocument.dll" ComponentId="{CE9581D2-0247-48F8-B5DB-6757DC51547F}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="System.Xml.XPath.XDocument.dll"/>
+    <ROW Component="System.Xml.XPath.dll" ComponentId="{06283310-9C91-4928-AFFA-D8DD31260802}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Xml.XPath.dll"/>
+    <ROW Component="System.Xml.XmlDocument.dll" ComponentId="{F0DFF413-B0BC-4C3D-844C-03AA64A28DA3}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Xml.XmlDocument.dll"/>
+    <ROW Component="System.Xml.XmlSerializer.dll" ComponentId="{CADE1B22-7DE8-4F47-B11E-CF741697EFB0}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Xml.XmlSerializer.dll"/>
+    <ROW Component="System.Xml.dll" ComponentId="{798A9C35-3775-4024-AAD5-A83018311D26}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.Xml.dll"/>
+    <ROW Component="System.dll" ComponentId="{D8722894-DF05-4071-9F42-A41E217B093D}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="System.dll"/>
+    <ROW Component="WindowsBase.dll" ComponentId="{945728FE-7A1F-4B19-A7C5-D45A9665475E}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="WindowsBase.dll"/>
+    <ROW Component="clretwrc.dll" ComponentId="{8E745193-8770-494D-87F5-D796EECEF900}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="clretwrc.dll"/>
+    <ROW Component="clrgc.dll" ComponentId="{0F296A6A-552B-4526-B79C-A3A38B009CC1}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="clrgc.dll"/>
+    <ROW Component="clrgcexp.dll" ComponentId="{51EC0D3F-25FA-4D46-8217-4233A1D6C393}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="clrgcexp.dll"/>
+    <ROW Component="clrjit.dll" ComponentId="{1D5E71FB-98CD-4B62-8F15-49543879F145}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="clrjit.dll"/>
+    <ROW Component="coreclr.dll" ComponentId="{DD42BDE8-CE9A-4F88-B875-4A5BEADBD46D}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="coreclr.dll"/>
+    <ROW Component="createdump.exe" ComponentId="{0FD54D49-927A-4B15-9D27-05C288169BF6}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="createdump.exe"/>
+    <ROW Component="hostfxr.dll" ComponentId="{0A42C6BD-BC57-43B4-A804-8E465BAEF693}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="hostfxr.dll"/>
+    <ROW Component="hostpolicy.dll" ComponentId="{44B20732-A32A-44BA-AE7A-A034A974190B}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="hostpolicy.dll"/>
+    <ROW Component="libMonoPosixHelper.dll" ComponentId="{09E5071E-8F4D-4628-A015-A6317CCE8ADE}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="libMonoPosixHelper.dll"/>
+    <ROW Component="mscordaccore.dll" ComponentId="{B34DDB19-C25B-4F3A-9EF8-CDD541B5DABF}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="mscordaccore.dll"/>
+    <ROW Component="mscordaccore_amd64_amd64_11.0.126.57004.dll" ComponentId="{0C3AE767-DECD-4B58-9CD9-6C81EE27ACBF}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="mscordaccore_amd64_amd64_11.0.126.57004.dll"/>
+    <ROW Component="mscordbi.dll" ComponentId="{3E9B2492-EEB6-4594-A061-A253C3187F15}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="mscordbi.dll"/>
+    <ROW Component="mscorlib.dll" ComponentId="{19368097-B101-4644-A46C-8A6AC1FBFB33}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="mscorlib.dll"/>
+    <ROW Component="msquic.dll" ComponentId="{9D792BD3-9310-46D6-9C34-07333C500E5E}" Directory_="TemperatureService_1_Dir" Attributes="256" KeyPath="msquic.dll"/>
+    <ROW Component="netstandard.dll" ComponentId="{AD4FEA90-12DF-4FB1-A52B-4C3C630D7755}" Directory_="TemperatureService_1_Dir" Attributes="0" KeyPath="netstandard.dll"/>
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.MsiFeatsComponent">
     <ROW Feature="MainFeature" Title="MainFeature" Description="Description" Display="1" Level="1" Directory_="APPDIR" Attributes="0"/>
@@ -46,16 +263,236 @@
   <COMPONENT cid="caphyon.advinst.msicomp.MsiFilesComponent">
     <ROW File="HardwareMonitorExtension.msix" Component_="HardwareMonitorExtension.msix" FileName="HARDWA~1.MSI|HardwareMonitorExtension.msix" Version="65535.65535.65535.65535" Attributes="0" SourcePath="installer\payload\HardwareMonitorExtension.msix" SelfReg="false"/>
     <ROW File="HardwareMonitor.cer" Component_="HardwareMonitorExtension.msix" FileName="HARDWA~1.CER|HardwareMonitor.cer" Version="65535.65535.65535.65535" Attributes="0" SourcePath="installer\payload\HardwareMonitor.cer" SelfReg="false"/>
+    <ROW File="BlackSharp.Core.dll" Component_="BlackSharp.Core.dll" FileName="BLACKS~1.DLL|BlackSharp.Core.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\BlackSharp.Core.dll" SelfReg="false"/>
+    <ROW File="clretwrc.dll" Component_="clretwrc.dll" FileName="clretwrc.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\clretwrc.dll" SelfReg="false"/>
+    <ROW File="clrgc.dll" Component_="clrgc.dll" FileName="clrgc.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\clrgc.dll" SelfReg="false"/>
+    <ROW File="clrgcexp.dll" Component_="clrgcexp.dll" FileName="clrgcexp.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\clrgcexp.dll" SelfReg="false"/>
+    <ROW File="clrjit.dll" Component_="clrjit.dll" FileName="clrjit.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\clrjit.dll" SelfReg="false"/>
+    <ROW File="coreclr.dll" Component_="coreclr.dll" FileName="coreclr.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\coreclr.dll" SelfReg="false"/>
+    <ROW File="createdump.exe" Component_="createdump.exe" FileName="CREATE~1.EXE|createdump.exe" Attributes="0" SourcePath="installer\payload\TemperatureService\createdump.exe" SelfReg="false"/>
+    <ROW File="DiskInfoToolkit.dll" Component_="DiskInfoToolkit.dll" FileName="DISKIN~1.DLL|DiskInfoToolkit.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\DiskInfoToolkit.dll" SelfReg="false"/>
+    <ROW File="HardwareMonitor.TemperatureService.deps.json" Component_="HardwareMonitor.TemperatureService.deps.json" FileName="HARDWA~1.JSO|HardwareMonitor.TemperatureService.deps.json" Attributes="0" SourcePath="installer\payload\TemperatureService\HardwareMonitor.TemperatureService.deps.json" SelfReg="false"/>
+    <ROW File="HardwareMonitor.TemperatureService.dll" Component_="HardwareMonitor.TemperatureService.dll" FileName="HARDWA~1.DLL|HardwareMonitor.TemperatureService.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\HardwareMonitor.TemperatureService.dll" SelfReg="false"/>
+    <ROW File="HardwareMonitor.TemperatureService.exe" Component_="HardwareMonitor.TemperatureService.exe" FileName="HARDWA~1.EXE|HardwareMonitor.TemperatureService.exe" Attributes="0" SourcePath="installer\payload\TemperatureService\HardwareMonitor.TemperatureService.exe" SelfReg="false" DigSign="true"/>
+    <ROW File="HardwareMonitor.TemperatureService.pdb" Component_="HardwareMonitor.TemperatureService.exe" FileName="HARDWA~1.PDB|HardwareMonitor.TemperatureService.pdb" Attributes="0" SourcePath="installer\payload\TemperatureService\HardwareMonitor.TemperatureService.pdb" SelfReg="false"/>
+    <ROW File="HardwareMonitor.TemperatureService.runtimeconfig.json" Component_="HardwareMonitor.TemperatureService.deps.json" FileName="HARDWA~2.JSO|HardwareMonitor.TemperatureService.runtimeconfig.json" Attributes="0" SourcePath="installer\payload\TemperatureService\HardwareMonitor.TemperatureService.runtimeconfig.json" SelfReg="false"/>
+    <ROW File="HidSharp.dll" Component_="HidSharp.dll" FileName="HidSharp.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\HidSharp.dll" SelfReg="false"/>
+    <ROW File="hostfxr.dll" Component_="hostfxr.dll" FileName="hostfxr.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\hostfxr.dll" SelfReg="false"/>
+    <ROW File="hostpolicy.dll" Component_="hostpolicy.dll" FileName="HOSTPO~1.DLL|hostpolicy.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\hostpolicy.dll" SelfReg="false"/>
+    <ROW File="libMonoPosixHelper.dll" Component_="libMonoPosixHelper.dll" FileName="LIBMON~1.DLL|libMonoPosixHelper.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\libMonoPosixHelper.dll" SelfReg="false"/>
+    <ROW File="LibreHardwareMonitorLib.dll" Component_="LibreHardwareMonitorLib.dll" FileName="LIBREH~1.DLL|LibreHardwareMonitorLib.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\LibreHardwareMonitorLib.dll" SelfReg="false"/>
+    <ROW File="Microsoft.CSharp.dll" Component_="Microsoft.CSharp.dll" FileName="MICROS~1.DLL|Microsoft.CSharp.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\Microsoft.CSharp.dll" SelfReg="false"/>
+    <ROW File="Microsoft.DiaSymReader.Native.amd64.dll" Component_="Microsoft.DiaSymReader.Native.amd64.dll" FileName="MICROS~2.DLL|Microsoft.DiaSymReader.Native.amd64.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\Microsoft.DiaSymReader.Native.amd64.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.Caching.Abstractions.dll" Component_="Microsoft.Extensions.Caching.Abstractions.dll" FileName="MICROS~3.DLL|Microsoft.Extensions.Caching.Abstractions.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\Microsoft.Extensions.Caching.Abstractions.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.Configuration.Abstractions.dll" Component_="Microsoft.Extensions.Configuration.Abstractions.dll" FileName="MICROS~4.DLL|Microsoft.Extensions.Configuration.Abstractions.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\Microsoft.Extensions.Configuration.Abstractions.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.DependencyInjection.Abstractions.dll" Component_="Microsoft.Extensions.DependencyInjection.Abstractions.dll" FileName="MICROS~5.DLL|Microsoft.Extensions.DependencyInjection.Abstractions.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\Microsoft.Extensions.DependencyInjection.Abstractions.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.Diagnostics.Abstractions.dll" Component_="Microsoft.Extensions.Diagnostics.Abstractions.dll" FileName="MICROS~6.DLL|Microsoft.Extensions.Diagnostics.Abstractions.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\Microsoft.Extensions.Diagnostics.Abstractions.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.FileProviders.Abstractions.dll" Component_="Microsoft.Extensions.FileProviders.Abstractions.dll" FileName="MICROS~7.DLL|Microsoft.Extensions.FileProviders.Abstractions.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\Microsoft.Extensions.FileProviders.Abstractions.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.Hosting.Abstractions.dll" Component_="Microsoft.Extensions.Hosting.Abstractions.dll" FileName="MICROS~8.DLL|Microsoft.Extensions.Hosting.Abstractions.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\Microsoft.Extensions.Hosting.Abstractions.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.Logging.Abstractions.dll" Component_="Microsoft.Extensions.Logging.Abstractions.dll" FileName="MICROS~9.DLL|Microsoft.Extensions.Logging.Abstractions.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\Microsoft.Extensions.Logging.Abstractions.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.Options.dll" Component_="Microsoft.Extensions.Options.dll" FileName="MICRO~10.DLL|Microsoft.Extensions.Options.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\Microsoft.Extensions.Options.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.Primitives.dll" Component_="Microsoft.Extensions.Primitives.dll" FileName="MICRO~11.DLL|Microsoft.Extensions.Primitives.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\Microsoft.Extensions.Primitives.dll" SelfReg="false"/>
+    <ROW File="Microsoft.VisualBasic.Core.dll" Component_="Microsoft.VisualBasic.Core.dll" FileName="MICRO~12.DLL|Microsoft.VisualBasic.Core.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\Microsoft.VisualBasic.Core.dll" SelfReg="false"/>
+    <ROW File="Microsoft.VisualBasic.dll" Component_="Microsoft.VisualBasic.dll" FileName="MICRO~13.DLL|Microsoft.VisualBasic.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\Microsoft.VisualBasic.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Win32.Primitives.dll" Component_="Microsoft.Win32.Primitives.dll" FileName="MICRO~14.DLL|Microsoft.Win32.Primitives.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\Microsoft.Win32.Primitives.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Win32.Registry.dll" Component_="Microsoft.Win32.Registry.dll" FileName="MICRO~15.DLL|Microsoft.Win32.Registry.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\Microsoft.Win32.Registry.dll" SelfReg="false"/>
+    <ROW File="Mono.Posix.NETStandard.dll" Component_="Mono.Posix.NETStandard.dll" FileName="MONOPO~1.DLL|Mono.Posix.NETStandard.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\Mono.Posix.NETStandard.dll" SelfReg="false"/>
+    <ROW File="MonoPosixHelper.dll" Component_="MonoPosixHelper.dll" FileName="MONOPO~2.DLL|MonoPosixHelper.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\MonoPosixHelper.dll" SelfReg="false"/>
+    <ROW File="mscordaccore.dll" Component_="mscordaccore.dll" FileName="MSCORD~1.DLL|mscordaccore.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\mscordaccore.dll" SelfReg="false"/>
+    <ROW File="mscordaccore_amd64_amd64_11.0.126.57004.dll" Component_="mscordaccore_amd64_amd64_11.0.126.57004.dll" FileName="MSCORD~2.DLL|mscordaccore_amd64_amd64_11.0.126.57004.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\mscordaccore_amd64_amd64_11.0.126.57004.dll" SelfReg="false"/>
+    <ROW File="mscordbi.dll" Component_="mscordbi.dll" FileName="mscordbi.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\mscordbi.dll" SelfReg="false"/>
+    <ROW File="mscorlib.dll" Component_="mscorlib.dll" FileName="mscorlib.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\mscorlib.dll" SelfReg="false"/>
+    <ROW File="msquic.dll" Component_="msquic.dll" FileName="msquic.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\msquic.dll" SelfReg="false"/>
+    <ROW File="netstandard.dll" Component_="netstandard.dll" FileName="NETSTA~1.DLL|netstandard.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\netstandard.dll" SelfReg="false"/>
+    <ROW File="RAMSPDToolkitNDD.dll" Component_="RAMSPDToolkitNDD.dll" FileName="RAMSPD~1.DLL|RAMSPDToolkit-NDD.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\RAMSPDToolkit-NDD.dll" SelfReg="false"/>
+    <ROW File="System.AppContext.dll" Component_="System.AppContext.dll" FileName="SYSTEM~1.DLL|System.AppContext.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.AppContext.dll" SelfReg="false"/>
+    <ROW File="System.Buffers.dll" Component_="System.Buffers.dll" FileName="SYSTEM~2.DLL|System.Buffers.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Buffers.dll" SelfReg="false"/>
+    <ROW File="System.CodeDom.dll" Component_="System.CodeDom.dll" FileName="SYSTEM~3.DLL|System.CodeDom.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.CodeDom.dll" SelfReg="false"/>
+    <ROW File="System.Collections.Concurrent.dll" Component_="System.Collections.Concurrent.dll" FileName="SYSTEM~4.DLL|System.Collections.Concurrent.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Collections.Concurrent.dll" SelfReg="false"/>
+    <ROW File="System.Collections.dll" Component_="System.Collections.dll" FileName="SYSTEM~5.DLL|System.Collections.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Collections.dll" SelfReg="false"/>
+    <ROW File="System.Collections.Immutable.dll" Component_="System.Collections.Immutable.dll" FileName="SYSTEM~6.DLL|System.Collections.Immutable.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Collections.Immutable.dll" SelfReg="false"/>
+    <ROW File="System.Collections.NonGeneric.dll" Component_="System.Collections.NonGeneric.dll" FileName="SYSTEM~7.DLL|System.Collections.NonGeneric.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Collections.NonGeneric.dll" SelfReg="false"/>
+    <ROW File="System.Collections.Specialized.dll" Component_="System.Collections.Specialized.dll" FileName="SYSTEM~8.DLL|System.Collections.Specialized.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Collections.Specialized.dll" SelfReg="false"/>
+    <ROW File="System.ComponentModel.Annotations.dll" Component_="System.ComponentModel.Annotations.dll" FileName="SYSTEM~9.DLL|System.ComponentModel.Annotations.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.ComponentModel.Annotations.dll" SelfReg="false"/>
+    <ROW File="System.ComponentModel.DataAnnotations.dll" Component_="System.ComponentModel.DataAnnotations.dll" FileName="SYSTE~10.DLL|System.ComponentModel.DataAnnotations.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.ComponentModel.DataAnnotations.dll" SelfReg="false"/>
+    <ROW File="System.ComponentModel.dll" Component_="System.ComponentModel.dll" FileName="SYSTE~11.DLL|System.ComponentModel.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.ComponentModel.dll" SelfReg="false"/>
+    <ROW File="System.ComponentModel.EventBasedAsync.dll" Component_="System.ComponentModel.EventBasedAsync.dll" FileName="SYSTE~12.DLL|System.ComponentModel.EventBasedAsync.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.ComponentModel.EventBasedAsync.dll" SelfReg="false"/>
+    <ROW File="System.ComponentModel.Primitives.dll" Component_="System.ComponentModel.Primitives.dll" FileName="SYSTE~13.DLL|System.ComponentModel.Primitives.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.ComponentModel.Primitives.dll" SelfReg="false"/>
+    <ROW File="System.ComponentModel.TypeConverter.dll" Component_="System.ComponentModel.TypeConverter.dll" FileName="SYSTE~14.DLL|System.ComponentModel.TypeConverter.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.ComponentModel.TypeConverter.dll" SelfReg="false"/>
+    <ROW File="System.Configuration.dll" Component_="System.Configuration.dll" FileName="SYSTE~15.DLL|System.Configuration.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Configuration.dll" SelfReg="false"/>
+    <ROW File="System.Console.dll" Component_="System.Console.dll" FileName="SYSTE~16.DLL|System.Console.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Console.dll" SelfReg="false"/>
+    <ROW File="System.Core.dll" Component_="System.Core.dll" FileName="SYSTE~17.DLL|System.Core.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Core.dll" SelfReg="false"/>
+    <ROW File="System.Data.Common.dll" Component_="System.Data.Common.dll" FileName="SYSTE~18.DLL|System.Data.Common.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Data.Common.dll" SelfReg="false"/>
+    <ROW File="System.Data.DataSetExtensions.dll" Component_="System.Data.DataSetExtensions.dll" FileName="SYSTE~19.DLL|System.Data.DataSetExtensions.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Data.DataSetExtensions.dll" SelfReg="false"/>
+    <ROW File="System.Data.dll" Component_="System.Data.dll" FileName="SYSTE~20.DLL|System.Data.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Data.dll" SelfReg="false"/>
+    <ROW File="System.Diagnostics.Contracts.dll" Component_="System.Diagnostics.Contracts.dll" FileName="SYSTE~21.DLL|System.Diagnostics.Contracts.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Diagnostics.Contracts.dll" SelfReg="false"/>
+    <ROW File="System.Diagnostics.Debug.dll" Component_="System.Diagnostics.Debug.dll" FileName="SYSTE~22.DLL|System.Diagnostics.Debug.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Diagnostics.Debug.dll" SelfReg="false"/>
+    <ROW File="System.Diagnostics.DiagnosticSource.dll" Component_="System.Diagnostics.DiagnosticSource.dll" FileName="SYSTE~23.DLL|System.Diagnostics.DiagnosticSource.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Diagnostics.DiagnosticSource.dll" SelfReg="false"/>
+    <ROW File="System.Diagnostics.EventLog.dll" Component_="System.Diagnostics.EventLog.dll" FileName="SYSTE~24.DLL|System.Diagnostics.EventLog.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Diagnostics.EventLog.dll" SelfReg="false"/>
+    <ROW File="System.Diagnostics.EventLog.Messages.dll" Component_="System.Diagnostics.EventLog.Messages.dll" FileName="SYSTE~25.DLL|System.Diagnostics.EventLog.Messages.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Diagnostics.EventLog.Messages.dll" SelfReg="false"/>
+    <ROW File="System.Diagnostics.FileVersionInfo.dll" Component_="System.Diagnostics.FileVersionInfo.dll" FileName="SYSTE~26.DLL|System.Diagnostics.FileVersionInfo.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Diagnostics.FileVersionInfo.dll" SelfReg="false"/>
+    <ROW File="System.Diagnostics.Process.dll" Component_="System.Diagnostics.Process.dll" FileName="SYSTE~27.DLL|System.Diagnostics.Process.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Diagnostics.Process.dll" SelfReg="false"/>
+    <ROW File="System.Diagnostics.StackTrace.dll" Component_="System.Diagnostics.StackTrace.dll" FileName="SYSTE~28.DLL|System.Diagnostics.StackTrace.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Diagnostics.StackTrace.dll" SelfReg="false"/>
+    <ROW File="System.Diagnostics.TextWriterTraceListener.dll" Component_="System.Diagnostics.TextWriterTraceListener.dll" FileName="SYSTE~29.DLL|System.Diagnostics.TextWriterTraceListener.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Diagnostics.TextWriterTraceListener.dll" SelfReg="false"/>
+    <ROW File="System.Diagnostics.Tools.dll" Component_="System.Diagnostics.Tools.dll" FileName="SYSTE~30.DLL|System.Diagnostics.Tools.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Diagnostics.Tools.dll" SelfReg="false"/>
+    <ROW File="System.Diagnostics.TraceSource.dll" Component_="System.Diagnostics.TraceSource.dll" FileName="SYSTE~31.DLL|System.Diagnostics.TraceSource.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Diagnostics.TraceSource.dll" SelfReg="false"/>
+    <ROW File="System.Diagnostics.Tracing.dll" Component_="System.Diagnostics.Tracing.dll" FileName="SYSTE~32.DLL|System.Diagnostics.Tracing.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Diagnostics.Tracing.dll" SelfReg="false"/>
+    <ROW File="System.dll" Component_="System.dll" FileName="System.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.dll" SelfReg="false"/>
+    <ROW File="System.Drawing.dll" Component_="System.Drawing.dll" FileName="SYSTE~33.DLL|System.Drawing.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Drawing.dll" SelfReg="false"/>
+    <ROW File="System.Drawing.Primitives.dll" Component_="System.Drawing.Primitives.dll" FileName="SYSTE~34.DLL|System.Drawing.Primitives.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Drawing.Primitives.dll" SelfReg="false"/>
+    <ROW File="System.Dynamic.Runtime.dll" Component_="System.Dynamic.Runtime.dll" FileName="SYSTE~35.DLL|System.Dynamic.Runtime.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Dynamic.Runtime.dll" SelfReg="false"/>
+    <ROW File="System.Formats.Asn1.dll" Component_="System.Formats.Asn1.dll" FileName="SYSTE~36.DLL|System.Formats.Asn1.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Formats.Asn1.dll" SelfReg="false"/>
+    <ROW File="System.Formats.Tar.dll" Component_="System.Formats.Tar.dll" FileName="SYSTE~37.DLL|System.Formats.Tar.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Formats.Tar.dll" SelfReg="false"/>
+    <ROW File="System.Globalization.Calendars.dll" Component_="System.Globalization.Calendars.dll" FileName="SYSTE~38.DLL|System.Globalization.Calendars.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Globalization.Calendars.dll" SelfReg="false"/>
+    <ROW File="System.Globalization.dll" Component_="System.Globalization.dll" FileName="SYSTE~39.DLL|System.Globalization.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Globalization.dll" SelfReg="false"/>
+    <ROW File="System.Globalization.Extensions.dll" Component_="System.Globalization.Extensions.dll" FileName="SYSTE~40.DLL|System.Globalization.Extensions.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Globalization.Extensions.dll" SelfReg="false"/>
+    <ROW File="System.IO.Compression.Brotli.dll" Component_="System.IO.Compression.Brotli.dll" FileName="SYSTE~41.DLL|System.IO.Compression.Brotli.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.IO.Compression.Brotli.dll" SelfReg="false"/>
+    <ROW File="System.IO.Compression.dll" Component_="System.IO.Compression.dll" FileName="SYSTE~42.DLL|System.IO.Compression.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.IO.Compression.dll" SelfReg="false"/>
+    <ROW File="System.IO.Compression.FileSystem.dll" Component_="System.IO.Compression.FileSystem.dll" FileName="SYSTE~43.DLL|System.IO.Compression.FileSystem.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.IO.Compression.FileSystem.dll" SelfReg="false"/>
+    <ROW File="System.IO.Compression.Native.dll" Component_="System.IO.Compression.Native.dll" FileName="SYSTE~44.DLL|System.IO.Compression.Native.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.IO.Compression.Native.dll" SelfReg="false"/>
+    <ROW File="System.IO.Compression.ZipFile.dll" Component_="System.IO.Compression.ZipFile.dll" FileName="SYSTE~45.DLL|System.IO.Compression.ZipFile.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.IO.Compression.ZipFile.dll" SelfReg="false"/>
+    <ROW File="System.IO.dll" Component_="System.IO.dll" FileName="SYSTE~46.DLL|System.IO.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.IO.dll" SelfReg="false"/>
+    <ROW File="System.IO.FileSystem.AccessControl.dll" Component_="System.IO.FileSystem.AccessControl.dll" FileName="SYSTE~47.DLL|System.IO.FileSystem.AccessControl.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.IO.FileSystem.AccessControl.dll" SelfReg="false"/>
+    <ROW File="System.IO.FileSystem.dll" Component_="System.IO.FileSystem.dll" FileName="SYSTE~48.DLL|System.IO.FileSystem.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.IO.FileSystem.dll" SelfReg="false"/>
+    <ROW File="System.IO.FileSystem.DriveInfo.dll" Component_="System.IO.FileSystem.DriveInfo.dll" FileName="SYSTE~49.DLL|System.IO.FileSystem.DriveInfo.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.IO.FileSystem.DriveInfo.dll" SelfReg="false"/>
+    <ROW File="System.IO.FileSystem.Primitives.dll" Component_="System.IO.FileSystem.Primitives.dll" FileName="SYSTE~50.DLL|System.IO.FileSystem.Primitives.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.IO.FileSystem.Primitives.dll" SelfReg="false"/>
+    <ROW File="System.IO.FileSystem.Watcher.dll" Component_="System.IO.FileSystem.Watcher.dll" FileName="SYSTE~51.DLL|System.IO.FileSystem.Watcher.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.IO.FileSystem.Watcher.dll" SelfReg="false"/>
+    <ROW File="System.IO.IsolatedStorage.dll" Component_="System.IO.IsolatedStorage.dll" FileName="SYSTE~52.DLL|System.IO.IsolatedStorage.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.IO.IsolatedStorage.dll" SelfReg="false"/>
+    <ROW File="System.IO.MemoryMappedFiles.dll" Component_="System.IO.MemoryMappedFiles.dll" FileName="SYSTE~53.DLL|System.IO.MemoryMappedFiles.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.IO.MemoryMappedFiles.dll" SelfReg="false"/>
+    <ROW File="System.IO.Pipelines.dll" Component_="System.IO.Pipelines.dll" FileName="SYSTE~54.DLL|System.IO.Pipelines.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.IO.Pipelines.dll" SelfReg="false"/>
+    <ROW File="System.IO.Pipes.AccessControl.dll" Component_="System.IO.Pipes.AccessControl.dll" FileName="SYSTE~55.DLL|System.IO.Pipes.AccessControl.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.IO.Pipes.AccessControl.dll" SelfReg="false"/>
+    <ROW File="System.IO.Pipes.dll" Component_="System.IO.Pipes.dll" FileName="SYSTE~56.DLL|System.IO.Pipes.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.IO.Pipes.dll" SelfReg="false"/>
+    <ROW File="System.IO.Ports.dll" Component_="System.IO.Ports.dll" FileName="SYSTE~57.DLL|System.IO.Ports.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.IO.Ports.dll" SelfReg="false"/>
+    <ROW File="System.IO.UnmanagedMemoryStream.dll" Component_="System.IO.UnmanagedMemoryStream.dll" FileName="SYSTE~58.DLL|System.IO.UnmanagedMemoryStream.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.IO.UnmanagedMemoryStream.dll" SelfReg="false"/>
+    <ROW File="System.Linq.AsyncEnumerable.dll" Component_="System.Linq.AsyncEnumerable.dll" FileName="SYSTE~59.DLL|System.Linq.AsyncEnumerable.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Linq.AsyncEnumerable.dll" SelfReg="false"/>
+    <ROW File="System.Linq.dll" Component_="System.Linq.dll" FileName="SYSTE~60.DLL|System.Linq.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Linq.dll" SelfReg="false"/>
+    <ROW File="System.Linq.Expressions.dll" Component_="System.Linq.Expressions.dll" FileName="SYSTE~61.DLL|System.Linq.Expressions.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Linq.Expressions.dll" SelfReg="false"/>
+    <ROW File="System.Linq.Parallel.dll" Component_="System.Linq.Parallel.dll" FileName="SYSTE~62.DLL|System.Linq.Parallel.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Linq.Parallel.dll" SelfReg="false"/>
+    <ROW File="System.Linq.Queryable.dll" Component_="System.Linq.Queryable.dll" FileName="SYSTE~63.DLL|System.Linq.Queryable.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Linq.Queryable.dll" SelfReg="false"/>
+    <ROW File="System.Management.dll" Component_="System.Management.dll" FileName="SYSTE~64.DLL|System.Management.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Management.dll" SelfReg="false"/>
+    <ROW File="System.Memory.dll" Component_="System.Memory.dll" FileName="SYSTE~65.DLL|System.Memory.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Memory.dll" SelfReg="false"/>
+    <ROW File="System.Net.dll" Component_="System.Net.dll" FileName="SYSTE~66.DLL|System.Net.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Net.dll" SelfReg="false"/>
+    <ROW File="System.Net.Http.dll" Component_="System.Net.Http.dll" FileName="SYSTE~67.DLL|System.Net.Http.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Net.Http.dll" SelfReg="false"/>
+    <ROW File="System.Net.Http.Json.dll" Component_="System.Net.Http.Json.dll" FileName="SYSTE~68.DLL|System.Net.Http.Json.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Net.Http.Json.dll" SelfReg="false"/>
+    <ROW File="System.Net.HttpListener.dll" Component_="System.Net.HttpListener.dll" FileName="SYSTE~69.DLL|System.Net.HttpListener.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Net.HttpListener.dll" SelfReg="false"/>
+    <ROW File="System.Net.Mail.dll" Component_="System.Net.Mail.dll" FileName="SYSTE~70.DLL|System.Net.Mail.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Net.Mail.dll" SelfReg="false"/>
+    <ROW File="System.Net.NameResolution.dll" Component_="System.Net.NameResolution.dll" FileName="SYSTE~71.DLL|System.Net.NameResolution.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Net.NameResolution.dll" SelfReg="false"/>
+    <ROW File="System.Net.NetworkInformation.dll" Component_="System.Net.NetworkInformation.dll" FileName="SYSTE~72.DLL|System.Net.NetworkInformation.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Net.NetworkInformation.dll" SelfReg="false"/>
+    <ROW File="System.Net.Ping.dll" Component_="System.Net.Ping.dll" FileName="SYSTE~73.DLL|System.Net.Ping.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Net.Ping.dll" SelfReg="false"/>
+    <ROW File="System.Net.Primitives.dll" Component_="System.Net.Primitives.dll" FileName="SYSTE~74.DLL|System.Net.Primitives.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Net.Primitives.dll" SelfReg="false"/>
+    <ROW File="System.Net.Quic.dll" Component_="System.Net.Quic.dll" FileName="SYSTE~75.DLL|System.Net.Quic.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Net.Quic.dll" SelfReg="false"/>
+    <ROW File="System.Net.Requests.dll" Component_="System.Net.Requests.dll" FileName="SYSTE~76.DLL|System.Net.Requests.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Net.Requests.dll" SelfReg="false"/>
+    <ROW File="System.Net.Security.dll" Component_="System.Net.Security.dll" FileName="SYSTE~77.DLL|System.Net.Security.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Net.Security.dll" SelfReg="false"/>
+    <ROW File="System.Net.ServerSentEvents.dll" Component_="System.Net.ServerSentEvents.dll" FileName="SYSTE~78.DLL|System.Net.ServerSentEvents.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Net.ServerSentEvents.dll" SelfReg="false"/>
+    <ROW File="System.Net.ServicePoint.dll" Component_="System.Net.ServicePoint.dll" FileName="SYSTE~79.DLL|System.Net.ServicePoint.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Net.ServicePoint.dll" SelfReg="false"/>
+    <ROW File="System.Net.Sockets.dll" Component_="System.Net.Sockets.dll" FileName="SYSTE~80.DLL|System.Net.Sockets.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Net.Sockets.dll" SelfReg="false"/>
+    <ROW File="System.Net.WebClient.dll" Component_="System.Net.WebClient.dll" FileName="SYSTE~81.DLL|System.Net.WebClient.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Net.WebClient.dll" SelfReg="false"/>
+    <ROW File="System.Net.WebHeaderCollection.dll" Component_="System.Net.WebHeaderCollection.dll" FileName="SYSTE~82.DLL|System.Net.WebHeaderCollection.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Net.WebHeaderCollection.dll" SelfReg="false"/>
+    <ROW File="System.Net.WebProxy.dll" Component_="System.Net.WebProxy.dll" FileName="SYSTE~83.DLL|System.Net.WebProxy.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Net.WebProxy.dll" SelfReg="false"/>
+    <ROW File="System.Net.WebSockets.Client.dll" Component_="System.Net.WebSockets.Client.dll" FileName="SYSTE~84.DLL|System.Net.WebSockets.Client.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Net.WebSockets.Client.dll" SelfReg="false"/>
+    <ROW File="System.Net.WebSockets.dll" Component_="System.Net.WebSockets.dll" FileName="SYSTE~85.DLL|System.Net.WebSockets.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Net.WebSockets.dll" SelfReg="false"/>
+    <ROW File="System.Numerics.dll" Component_="System.Numerics.dll" FileName="SYSTE~86.DLL|System.Numerics.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Numerics.dll" SelfReg="false"/>
+    <ROW File="System.Numerics.Vectors.dll" Component_="System.Numerics.Vectors.dll" FileName="SYSTE~87.DLL|System.Numerics.Vectors.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Numerics.Vectors.dll" SelfReg="false"/>
+    <ROW File="System.ObjectModel.dll" Component_="System.ObjectModel.dll" FileName="SYSTE~88.DLL|System.ObjectModel.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.ObjectModel.dll" SelfReg="false"/>
+    <ROW File="System.Private.CoreLib.dll" Component_="System.Private.CoreLib.dll" FileName="SYSTE~89.DLL|System.Private.CoreLib.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Private.CoreLib.dll" SelfReg="false"/>
+    <ROW File="System.Private.DataContractSerialization.dll" Component_="System.Private.DataContractSerialization.dll" FileName="SYSTE~90.DLL|System.Private.DataContractSerialization.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Private.DataContractSerialization.dll" SelfReg="false"/>
+    <ROW File="System.Private.Uri.dll" Component_="System.Private.Uri.dll" FileName="SYSTE~91.DLL|System.Private.Uri.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Private.Uri.dll" SelfReg="false"/>
+    <ROW File="System.Private.Xml.dll" Component_="System.Private.Xml.dll" FileName="SYSTE~92.DLL|System.Private.Xml.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Private.Xml.dll" SelfReg="false"/>
+    <ROW File="System.Private.Xml.Linq.dll" Component_="System.Private.Xml.Linq.dll" FileName="SYSTE~93.DLL|System.Private.Xml.Linq.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Private.Xml.Linq.dll" SelfReg="false"/>
+    <ROW File="System.Reflection.DispatchProxy.dll" Component_="System.Reflection.DispatchProxy.dll" FileName="SYSTE~94.DLL|System.Reflection.DispatchProxy.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Reflection.DispatchProxy.dll" SelfReg="false"/>
+    <ROW File="System.Reflection.dll" Component_="System.Reflection.dll" FileName="SYSTE~95.DLL|System.Reflection.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Reflection.dll" SelfReg="false"/>
+    <ROW File="System.Reflection.Emit.dll" Component_="System.Reflection.Emit.dll" FileName="SYSTE~96.DLL|System.Reflection.Emit.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Reflection.Emit.dll" SelfReg="false"/>
+    <ROW File="System.Reflection.Emit.ILGeneration.dll" Component_="System.Reflection.Emit.ILGeneration.dll" FileName="SYSTE~97.DLL|System.Reflection.Emit.ILGeneration.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Reflection.Emit.ILGeneration.dll" SelfReg="false"/>
+    <ROW File="System.Reflection.Emit.Lightweight.dll" Component_="System.Reflection.Emit.Lightweight.dll" FileName="SYSTE~98.DLL|System.Reflection.Emit.Lightweight.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Reflection.Emit.Lightweight.dll" SelfReg="false"/>
+    <ROW File="System.Reflection.Extensions.dll" Component_="System.Reflection.Extensions.dll" FileName="SYSTE~99.DLL|System.Reflection.Extensions.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Reflection.Extensions.dll" SelfReg="false"/>
+    <ROW File="System.Reflection.Metadata.dll" Component_="System.Reflection.Metadata.dll" FileName="SYST~100.DLL|System.Reflection.Metadata.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Reflection.Metadata.dll" SelfReg="false"/>
+    <ROW File="System.Reflection.Primitives.dll" Component_="System.Reflection.Primitives.dll" FileName="SYST~101.DLL|System.Reflection.Primitives.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Reflection.Primitives.dll" SelfReg="false"/>
+    <ROW File="System.Reflection.TypeExtensions.dll" Component_="System.Reflection.TypeExtensions.dll" FileName="SYST~102.DLL|System.Reflection.TypeExtensions.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Reflection.TypeExtensions.dll" SelfReg="false"/>
+    <ROW File="System.Resources.Reader.dll" Component_="System.Resources.Reader.dll" FileName="SYST~103.DLL|System.Resources.Reader.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Resources.Reader.dll" SelfReg="false"/>
+    <ROW File="System.Resources.ResourceManager.dll" Component_="System.Resources.ResourceManager.dll" FileName="SYST~104.DLL|System.Resources.ResourceManager.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Resources.ResourceManager.dll" SelfReg="false"/>
+    <ROW File="System.Resources.Writer.dll" Component_="System.Resources.Writer.dll" FileName="SYST~105.DLL|System.Resources.Writer.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Resources.Writer.dll" SelfReg="false"/>
+    <ROW File="System.Runtime.CompilerServices.Unsafe.dll" Component_="System.Runtime.CompilerServices.Unsafe.dll" FileName="SYST~106.DLL|System.Runtime.CompilerServices.Unsafe.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Runtime.CompilerServices.Unsafe.dll" SelfReg="false"/>
+    <ROW File="System.Runtime.CompilerServices.VisualC.dll" Component_="System.Runtime.CompilerServices.VisualC.dll" FileName="SYST~107.DLL|System.Runtime.CompilerServices.VisualC.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Runtime.CompilerServices.VisualC.dll" SelfReg="false"/>
+    <ROW File="System.Runtime.dll" Component_="System.Runtime.dll" FileName="SYST~108.DLL|System.Runtime.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Runtime.dll" SelfReg="false"/>
+    <ROW File="System.Runtime.Extensions.dll" Component_="System.Runtime.Extensions.dll" FileName="SYST~109.DLL|System.Runtime.Extensions.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Runtime.Extensions.dll" SelfReg="false"/>
+    <ROW File="System.Runtime.Handles.dll" Component_="System.Runtime.Handles.dll" FileName="SYST~110.DLL|System.Runtime.Handles.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Runtime.Handles.dll" SelfReg="false"/>
+    <ROW File="System.Runtime.InteropServices.dll" Component_="System.Runtime.InteropServices.dll" FileName="SYST~111.DLL|System.Runtime.InteropServices.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Runtime.InteropServices.dll" SelfReg="false"/>
+    <ROW File="System.Runtime.InteropServices.JavaScript.dll" Component_="System.Runtime.InteropServices.JavaScript.dll" FileName="SYST~112.DLL|System.Runtime.InteropServices.JavaScript.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Runtime.InteropServices.JavaScript.dll" SelfReg="false"/>
+    <ROW File="System.Runtime.InteropServices.RuntimeInformation.dll" Component_="System.Runtime.InteropServices.RuntimeInformation.dll" FileName="SYST~113.DLL|System.Runtime.InteropServices.RuntimeInformation.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Runtime.InteropServices.RuntimeInformation.dll" SelfReg="false"/>
+    <ROW File="System.Runtime.Intrinsics.dll" Component_="System.Runtime.Intrinsics.dll" FileName="SYST~114.DLL|System.Runtime.Intrinsics.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Runtime.Intrinsics.dll" SelfReg="false"/>
+    <ROW File="System.Runtime.Loader.dll" Component_="System.Runtime.Loader.dll" FileName="SYST~115.DLL|System.Runtime.Loader.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Runtime.Loader.dll" SelfReg="false"/>
+    <ROW File="System.Runtime.Numerics.dll" Component_="System.Runtime.Numerics.dll" FileName="SYST~116.DLL|System.Runtime.Numerics.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Runtime.Numerics.dll" SelfReg="false"/>
+    <ROW File="System.Runtime.Serialization.dll" Component_="System.Runtime.Serialization.dll" FileName="SYST~117.DLL|System.Runtime.Serialization.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Runtime.Serialization.dll" SelfReg="false"/>
+    <ROW File="System.Runtime.Serialization.Formatters.dll" Component_="System.Runtime.Serialization.Formatters.dll" FileName="SYST~118.DLL|System.Runtime.Serialization.Formatters.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Runtime.Serialization.Formatters.dll" SelfReg="false"/>
+    <ROW File="System.Runtime.Serialization.Json.dll" Component_="System.Runtime.Serialization.Json.dll" FileName="SYST~119.DLL|System.Runtime.Serialization.Json.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Runtime.Serialization.Json.dll" SelfReg="false"/>
+    <ROW File="System.Runtime.Serialization.Primitives.dll" Component_="System.Runtime.Serialization.Primitives.dll" FileName="SYST~120.DLL|System.Runtime.Serialization.Primitives.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Runtime.Serialization.Primitives.dll" SelfReg="false"/>
+    <ROW File="System.Runtime.Serialization.Xml.dll" Component_="System.Runtime.Serialization.Xml.dll" FileName="SYST~121.DLL|System.Runtime.Serialization.Xml.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Runtime.Serialization.Xml.dll" SelfReg="false"/>
+    <ROW File="System.Security.AccessControl.dll" Component_="System.Security.AccessControl.dll" FileName="SYST~122.DLL|System.Security.AccessControl.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Security.AccessControl.dll" SelfReg="false"/>
+    <ROW File="System.Security.Claims.dll" Component_="System.Security.Claims.dll" FileName="SYST~123.DLL|System.Security.Claims.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Security.Claims.dll" SelfReg="false"/>
+    <ROW File="System.Security.Cryptography.Algorithms.dll" Component_="System.Security.Cryptography.Algorithms.dll" FileName="SYST~124.DLL|System.Security.Cryptography.Algorithms.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Security.Cryptography.Algorithms.dll" SelfReg="false"/>
+    <ROW File="System.Security.Cryptography.Cng.dll" Component_="System.Security.Cryptography.Cng.dll" FileName="SYST~125.DLL|System.Security.Cryptography.Cng.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Security.Cryptography.Cng.dll" SelfReg="false"/>
+    <ROW File="System.Security.Cryptography.Csp.dll" Component_="System.Security.Cryptography.Csp.dll" FileName="SYST~126.DLL|System.Security.Cryptography.Csp.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Security.Cryptography.Csp.dll" SelfReg="false"/>
+    <ROW File="System.Security.Cryptography.dll" Component_="System.Security.Cryptography.dll" FileName="SYST~127.DLL|System.Security.Cryptography.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Security.Cryptography.dll" SelfReg="false"/>
+    <ROW File="System.Security.Cryptography.Encoding.dll" Component_="System.Security.Cryptography.Encoding.dll" FileName="SYST~128.DLL|System.Security.Cryptography.Encoding.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Security.Cryptography.Encoding.dll" SelfReg="false"/>
+    <ROW File="System.Security.Cryptography.OpenSsl.dll" Component_="System.Security.Cryptography.OpenSsl.dll" FileName="SYST~129.DLL|System.Security.Cryptography.OpenSsl.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Security.Cryptography.OpenSsl.dll" SelfReg="false"/>
+    <ROW File="System.Security.Cryptography.Primitives.dll" Component_="System.Security.Cryptography.Primitives.dll" FileName="SYST~130.DLL|System.Security.Cryptography.Primitives.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Security.Cryptography.Primitives.dll" SelfReg="false"/>
+    <ROW File="System.Security.Cryptography.X509Certificates.dll" Component_="System.Security.Cryptography.X509Certificates.dll" FileName="SYST~131.DLL|System.Security.Cryptography.X509Certificates.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Security.Cryptography.X509Certificates.dll" SelfReg="false"/>
+    <ROW File="System.Security.dll" Component_="System.Security.dll" FileName="SYST~132.DLL|System.Security.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Security.dll" SelfReg="false"/>
+    <ROW File="System.Security.Principal.dll" Component_="System.Security.Principal.dll" FileName="SYST~133.DLL|System.Security.Principal.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Security.Principal.dll" SelfReg="false"/>
+    <ROW File="System.Security.Principal.Windows.dll" Component_="System.Security.Principal.Windows.dll" FileName="SYST~134.DLL|System.Security.Principal.Windows.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Security.Principal.Windows.dll" SelfReg="false"/>
+    <ROW File="System.Security.SecureString.dll" Component_="System.Security.SecureString.dll" FileName="SYST~135.DLL|System.Security.SecureString.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Security.SecureString.dll" SelfReg="false"/>
+    <ROW File="System.ServiceModel.Web.dll" Component_="System.ServiceModel.Web.dll" FileName="SYST~136.DLL|System.ServiceModel.Web.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.ServiceModel.Web.dll" SelfReg="false"/>
+    <ROW File="System.ServiceProcess.dll" Component_="System.ServiceProcess.dll" FileName="SYST~137.DLL|System.ServiceProcess.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.ServiceProcess.dll" SelfReg="false"/>
+    <ROW File="System.ServiceProcess.ServiceController.dll" Component_="System.ServiceProcess.ServiceController.dll" FileName="SYST~138.DLL|System.ServiceProcess.ServiceController.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.ServiceProcess.ServiceController.dll" SelfReg="false"/>
+    <ROW File="System.Text.Encoding.CodePages.dll" Component_="System.Text.Encoding.CodePages.dll" FileName="SYST~139.DLL|System.Text.Encoding.CodePages.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Text.Encoding.CodePages.dll" SelfReg="false"/>
+    <ROW File="System.Text.Encoding.dll" Component_="System.Text.Encoding.dll" FileName="SYST~140.DLL|System.Text.Encoding.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Text.Encoding.dll" SelfReg="false"/>
+    <ROW File="System.Text.Encoding.Extensions.dll" Component_="System.Text.Encoding.Extensions.dll" FileName="SYST~141.DLL|System.Text.Encoding.Extensions.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Text.Encoding.Extensions.dll" SelfReg="false"/>
+    <ROW File="System.Text.Encodings.Web.dll" Component_="System.Text.Encodings.Web.dll" FileName="SYST~142.DLL|System.Text.Encodings.Web.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Text.Encodings.Web.dll" SelfReg="false"/>
+    <ROW File="System.Text.Json.dll" Component_="System.Text.Json.dll" FileName="SYST~143.DLL|System.Text.Json.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Text.Json.dll" SelfReg="false"/>
+    <ROW File="System.Text.RegularExpressions.dll" Component_="System.Text.RegularExpressions.dll" FileName="SYST~144.DLL|System.Text.RegularExpressions.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Text.RegularExpressions.dll" SelfReg="false"/>
+    <ROW File="System.Threading.AccessControl.dll" Component_="System.Threading.AccessControl.dll" FileName="SYST~145.DLL|System.Threading.AccessControl.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Threading.AccessControl.dll" SelfReg="false"/>
+    <ROW File="System.Threading.Channels.dll" Component_="System.Threading.Channels.dll" FileName="SYST~146.DLL|System.Threading.Channels.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Threading.Channels.dll" SelfReg="false"/>
+    <ROW File="System.Threading.dll" Component_="System.Threading.dll" FileName="SYST~147.DLL|System.Threading.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Threading.dll" SelfReg="false"/>
+    <ROW File="System.Threading.Overlapped.dll" Component_="System.Threading.Overlapped.dll" FileName="SYST~148.DLL|System.Threading.Overlapped.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Threading.Overlapped.dll" SelfReg="false"/>
+    <ROW File="System.Threading.Tasks.Dataflow.dll" Component_="System.Threading.Tasks.Dataflow.dll" FileName="SYST~149.DLL|System.Threading.Tasks.Dataflow.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Threading.Tasks.Dataflow.dll" SelfReg="false"/>
+    <ROW File="System.Threading.Tasks.dll" Component_="System.Threading.Tasks.dll" FileName="SYST~150.DLL|System.Threading.Tasks.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Threading.Tasks.dll" SelfReg="false"/>
+    <ROW File="System.Threading.Tasks.Extensions.dll" Component_="System.Threading.Tasks.Extensions.dll" FileName="SYST~151.DLL|System.Threading.Tasks.Extensions.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Threading.Tasks.Extensions.dll" SelfReg="false"/>
+    <ROW File="System.Threading.Tasks.Parallel.dll" Component_="System.Threading.Tasks.Parallel.dll" FileName="SYST~152.DLL|System.Threading.Tasks.Parallel.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Threading.Tasks.Parallel.dll" SelfReg="false"/>
+    <ROW File="System.Threading.Thread.dll" Component_="System.Threading.Thread.dll" FileName="SYST~153.DLL|System.Threading.Thread.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Threading.Thread.dll" SelfReg="false"/>
+    <ROW File="System.Threading.ThreadPool.dll" Component_="System.Threading.ThreadPool.dll" FileName="SYST~154.DLL|System.Threading.ThreadPool.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Threading.ThreadPool.dll" SelfReg="false"/>
+    <ROW File="System.Threading.Timer.dll" Component_="System.Threading.Timer.dll" FileName="SYST~155.DLL|System.Threading.Timer.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Threading.Timer.dll" SelfReg="false"/>
+    <ROW File="System.Transactions.dll" Component_="System.Transactions.dll" FileName="SYST~156.DLL|System.Transactions.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Transactions.dll" SelfReg="false"/>
+    <ROW File="System.Transactions.Local.dll" Component_="System.Transactions.Local.dll" FileName="SYST~157.DLL|System.Transactions.Local.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Transactions.Local.dll" SelfReg="false"/>
+    <ROW File="System.ValueTuple.dll" Component_="System.ValueTuple.dll" FileName="SYST~158.DLL|System.ValueTuple.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.ValueTuple.dll" SelfReg="false"/>
+    <ROW File="System.Web.dll" Component_="System.Web.dll" FileName="SYST~159.DLL|System.Web.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Web.dll" SelfReg="false"/>
+    <ROW File="System.Web.HttpUtility.dll" Component_="System.Web.HttpUtility.dll" FileName="SYST~160.DLL|System.Web.HttpUtility.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Web.HttpUtility.dll" SelfReg="false"/>
+    <ROW File="System.Windows.dll" Component_="System.Windows.dll" FileName="SYST~161.DLL|System.Windows.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Windows.dll" SelfReg="false"/>
+    <ROW File="System.Xml.dll" Component_="System.Xml.dll" FileName="SYST~162.DLL|System.Xml.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Xml.dll" SelfReg="false"/>
+    <ROW File="System.Xml.Linq.dll" Component_="System.Xml.Linq.dll" FileName="SYST~163.DLL|System.Xml.Linq.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Xml.Linq.dll" SelfReg="false"/>
+    <ROW File="System.Xml.ReaderWriter.dll" Component_="System.Xml.ReaderWriter.dll" FileName="SYST~164.DLL|System.Xml.ReaderWriter.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Xml.ReaderWriter.dll" SelfReg="false"/>
+    <ROW File="System.Xml.Serialization.dll" Component_="System.Xml.Serialization.dll" FileName="SYST~165.DLL|System.Xml.Serialization.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Xml.Serialization.dll" SelfReg="false"/>
+    <ROW File="System.Xml.XDocument.dll" Component_="System.Xml.XDocument.dll" FileName="SYST~166.DLL|System.Xml.XDocument.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Xml.XDocument.dll" SelfReg="false"/>
+    <ROW File="System.Xml.XmlDocument.dll" Component_="System.Xml.XmlDocument.dll" FileName="SYST~167.DLL|System.Xml.XmlDocument.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Xml.XmlDocument.dll" SelfReg="false"/>
+    <ROW File="System.Xml.XmlSerializer.dll" Component_="System.Xml.XmlSerializer.dll" FileName="SYST~168.DLL|System.Xml.XmlSerializer.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Xml.XmlSerializer.dll" SelfReg="false"/>
+    <ROW File="System.Xml.XPath.dll" Component_="System.Xml.XPath.dll" FileName="SYST~169.DLL|System.Xml.XPath.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Xml.XPath.dll" SelfReg="false"/>
+    <ROW File="System.Xml.XPath.XDocument.dll" Component_="System.Xml.XPath.XDocument.dll" FileName="SYST~170.DLL|System.Xml.XPath.XDocument.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\System.Xml.XPath.XDocument.dll" SelfReg="false"/>
+    <ROW File="WindowsBase.dll" Component_="WindowsBase.dll" FileName="WINDOW~1.DLL|WindowsBase.dll" Attributes="0" SourcePath="installer\payload\TemperatureService\WindowsBase.dll" SelfReg="false"/>
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.BootstrOptComponent">
     <ROW BootstrOptKey="GlobalOptions" DownloadFolder="[AppDataFolder][|Manufacturer]\[|ProductName]\prerequisites" Options="2"/>
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.BootstrapperUISequenceComponent">
     <ROW Action="AI_BACKUP_AI_SETUPEXEPATH" Sequence="249"/>
-    <ROW Action="AI_RESTORE_AI_SETUPEXEPATH" Condition="AI_SETUPEXEPATH_ORIGINAL" Sequence="251"/>
+    <ROW Action="AI_RESTORE_AI_SETUPEXEPATH" Condition="AI_SETUPEXEPATH_ORIGINAL" Sequence="252"/>
+    <ROW Action="AI_AppSearchEx" Condition="AI_BOOTSTRAPPER" Sequence="251"/>
+    <ROW Action="AI_DownloadPrereq" Condition="AI_BOOTSTRAPPER AND (NOT AI_PrereqsFulfilled)" Sequence="695"/>
+    <ROW Action="AI_ExtractPrereq" Condition="AI_BOOTSTRAPPER AND (NOT AI_PrereqsFulfilled)" Sequence="696"/>
+    <ROW Action="AI_InstallPrePrerequisite" Condition="AI_BOOTSTRAPPER AND (NOT AI_PrereqsFulfilled)" Sequence="697"/>
+    <ROW Action="AI_VerifyPrePrereq" Condition="AI_BOOTSTRAPPER AND (NOT AI_PrereqsFulfilled)" Sequence="698"/>
+    <ROW Action="AI_CleanPrePrereq" Condition="AI_BOOTSTRAPPER AND (NOT AI_PrereqsFulfilled)" Sequence="699"/>
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.BuildComponent">
-    <ROW BuildKey="DefaultBuild" BuildName="DefaultBuild" BuildOrder="1" BuildType="0" PackageFolder="artifacts\AdvancedInstaller" PackageFileName="HardwareMonitorExtension-Setup-0.1.7-x64" Languages="en" InstallationType="4" CabsLocation="1" PackageType="1" FilesInsideExe="true" SummInfoMetadata="Page Count:450" ExtractionFolder="[AppDataFolder][|Manufacturer]\[|ProductName] [|ProductVersion]\install" UseLargeSchema="true" ExeName="HardwareMonitorExtension-Setup-0.1.7-x64" MsiPackageType="x64"/>
+    <ROW BuildKey="DefaultBuild" BuildName="DefaultBuild" BuildOrder="1" BuildType="0" PackageFolder="artifacts\AdvancedInstaller" PackageFileName="HardwareMonitorExtension-Setup-0.1.11-x64" Languages="en" InstallationType="4" CabsLocation="1" PackageType="1" FilesInsideExe="true" SummInfoMetadata="Page Count:450" ExtractionFolder="[AppDataFolder][|Manufacturer]\[|ProductName] [|ProductVersion]\install" UseLargeSchema="true" ExeName="HardwareMonitorExtension-Setup-0.1.11-x64" MsiPackageType="x64"/>
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.DictionaryComponent">
     <ROW Path="&lt;AI_DICTS&gt;ui.ail"/>
@@ -66,6 +503,9 @@
     <ROW Fragment="FolderDlg.aip" Path="&lt;AI_THEMES&gt;classic\fragments\FolderDlg.aip"/>
     <ROW Fragment="MaintenanceTypeDlg.aip" Path="&lt;AI_THEMES&gt;classic\fragments\MaintenanceTypeDlg.aip"/>
     <ROW Fragment="MaintenanceWelcomeDlg.aip" Path="&lt;AI_THEMES&gt;classic\fragments\MaintenanceWelcomeDlg.aip"/>
+    <ROW Fragment="PreparePrereqDlg.aip" Path="&lt;AI_THEMES&gt;classic\fragments\PreparePrereqDlg.aip"/>
+    <ROW Fragment="PrerequisitesDlg.aip" Path="&lt;AI_THEMES&gt;classic\fragments\PrerequisitesDlg.aip"/>
+    <ROW Fragment="ProgressPrereqDlg.aip" Path="&lt;AI_THEMES&gt;classic\fragments\ProgressPrereqDlg.aip"/>
     <ROW Fragment="SequenceDialogs.aip" Path="&lt;AI_THEMES&gt;classic\fragments\SequenceDialogs.aip"/>
     <ROW Fragment="Sequences.aip" Path="&lt;AI_FRAGS&gt;Sequences.aip"/>
     <ROW Fragment="StaticUIStrings.aip" Path="&lt;AI_FRAGS&gt;StaticUIStrings.aip"/>
@@ -75,12 +515,20 @@
     <ROW Fragment="VerifyRemoveDlg.aip" Path="&lt;AI_THEMES&gt;classic\fragments\VerifyRemoveDlg.aip"/>
     <ROW Fragment="VerifyRepairDlg.aip" Path="&lt;AI_THEMES&gt;classic\fragments\VerifyRepairDlg.aip"/>
     <ROW Fragment="WelcomeDlg.aip" Path="&lt;AI_THEMES&gt;classic\fragments\WelcomeDlg.aip"/>
+    <ROW Fragment="WelcomePrereqDlg.aip" Path="&lt;AI_THEMES&gt;classic\fragments\WelcomePrereqDlg.aip"/>
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.MsiActionTextComponent">
     <ROW Action="AI_DeleteLzma" Description="Deleting files extracted from archive" DescriptionLocId="ActionText.Description.AI_DeleteLzma" TemplateLocId="-"/>
     <ROW Action="AI_DeleteRLzma" Description="Deleting files extracted from archive" DescriptionLocId="ActionText.Description.AI_DeleteLzma" TemplateLocId="-"/>
+    <ROW Action="AI_DownloadPrereq" Description="Downloading prerequisite software" DescriptionLocId="ActionText.Description.AI_DownloadPrereq" Template="[1]" TemplateLocId="ActionText.Template.AI_DownloadPrereq"/>
     <ROW Action="AI_ExtractFiles" Description="Extracting files from archive" DescriptionLocId="ActionText.Description.AI_ExtractLzma" TemplateLocId="-"/>
     <ROW Action="AI_ExtractLzma" Description="Extracting files from archive" DescriptionLocId="ActionText.Description.AI_ExtractLzma" TemplateLocId="-"/>
+    <ROW Action="AI_ExtractPrereq" Description="Extracting prerequisite software" DescriptionLocId="ActionText.Description.AI_ExtractPrereq" Template="[1]" TemplateLocId="ActionText.Template.AI_ExtractPrereq"/>
+    <ROW Action="AI_InstallPostPrerequisite" Description="Configuring prerequisite software" DescriptionLocId="ActionText.Description.AI_InstallPrerequisite" Template="[1]" TemplateLocId="ActionText.Template.AI_InstallPrerequisite"/>
+    <ROW Action="AI_InstallPrePrerequisite" Description="Configuring prerequisite software" DescriptionLocId="ActionText.Description.AI_InstallPrerequisite" Template="[1]" TemplateLocId="ActionText.Template.AI_InstallPrerequisite"/>
+    <ROW Action="AI_InstallPrerequisite" Description="Configuring prerequisite software" DescriptionLocId="ActionText.Description.AI_InstallPrerequisite" Template="[1]" TemplateLocId="ActionText.Template.AI_InstallPrerequisite"/>
+    <ROW Action="AI_VerifyPrePrereq" Description="Verifying prerequisites" DescriptionLocId="ActionText.Description.AI_VerifyPrereq" Template="[1] was not installed correctly." TemplateLocId="ActionText.Template.AI_VerifyPrereq"/>
+    <ROW Action="AI_VerifyPrereq" Description="Verifying prerequisites" DescriptionLocId="ActionText.Description.AI_VerifyPrereq" Template="[1] was not installed correctly." TemplateLocId="ActionText.Template.AI_VerifyPrereq"/>
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.MsiAppSearchComponent">
     <ROW Property="AI_SETUPEXEPATH" Signature_="AI_EXE_PATH_LM" Builds="DefaultBuild"/>
@@ -118,12 +566,26 @@
     <ROW Dialog_="ResumeDlg" Control_="Install" Event="EndDialog" Argument="Return" Condition="AI_RESUME" Ordering="299"/>
     <ROW Dialog_="VerifyReadyDlg" Control_="Install" Event="EndDialog" Argument="Return" Condition="AI_PATCH" Ordering="199"/>
     <ROW Dialog_="VerifyReadyDlg" Control_="Back" Event="NewDialog" Argument="PatchWelcomeDlg" Condition="AI_PATCH" Ordering="203"/>
+    <ROW Dialog_="FatalError" Control_="Finish" Event="DoAction" Argument="AI_RollbackPrereq" Condition="1" Ordering="102"/>
+    <ROW Dialog_="ExitDialog" Control_="Finish" Event="DoAction" Argument="AI_CleanPrereq" Condition="1" Ordering="301"/>
+    <ROW Dialog_="FatalError" Control_="Finish" Event="DoAction" Argument="AI_CleanPrereq" Condition="1" Ordering="103"/>
+    <ROW Dialog_="UserExit" Control_="Finish" Event="DoAction" Argument="AI_CleanPrereq" Condition="1" Ordering="101"/>
+    <ROW Dialog_="FatalError" Control_="Finish" Event="DoAction" Argument="AI_RollbackPrePrereq" Condition="1" Ordering="104"/>
+    <ROW Dialog_="ExitDialog" Control_="Finish" Event="DoAction" Argument="AI_CleanPrePrereq" Condition="1" Ordering="302"/>
+    <ROW Dialog_="FatalError" Control_="Finish" Event="DoAction" Argument="AI_CleanPrePrereq" Condition="1" Ordering="105"/>
+    <ROW Dialog_="UserExit" Control_="Finish" Event="DoAction" Argument="AI_CleanPrePrereq" Condition="1" Ordering="102"/>
+    <ROW Dialog_="WelcomePrereqDlg" Control_="Next" Event="NewDialog" Argument="PrerequisitesDlg" Condition="AI_BOOTSTRAPPER" Ordering="1"/>
+    <ROW Dialog_="PrerequisitesDlg" Control_="Next" Event="EndDialog" Argument="Return" Condition="AI_BOOTSTRAPPER" Ordering="1"/>
+    <ROW Dialog_="PrerequisitesDlg" Control_="Back" Event="NewDialog" Argument="WelcomePrereqDlg" Condition="AI_BOOTSTRAPPER" Ordering="1"/>
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.MsiCreateFolderComponent">
     <ROW Directory_="APPDIR" Component_="APPDIR" ManualDelete="true"/>
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.MsiCustActComponent">
+    <ROW Action="AI_AppSearchEx" Type="1" Source="Prereq.dll" Target="DoAppSearchEx"/>
     <ROW Action="AI_BACKUP_AI_SETUPEXEPATH" Type="51" Source="AI_SETUPEXEPATH_ORIGINAL" Target="[AI_SETUPEXEPATH]"/>
+    <ROW Action="AI_CleanPrePrereq" Type="65" Source="Prereq.dll" Target="CleanPrereq" WithoutSeq="true"/>
+    <ROW Action="AI_CleanPrereq" Type="65" Source="Prereq.dll" Target="CleanPrereq" WithoutSeq="true"/>
     <ROW Action="AI_DATA_SETTER_AI_ExtractFiles" Type="51" Source="CustomActionData" Target="[AI_SETUPEXEPATH]"/>
     <ROW Action="AI_DATA_SETTER_RegisterHardwareMonitorMsix" Type="51" Source="RegisterHardwareMonitorMsix" Target="[APPDIR]HardwareMonitorExtension.msix"/>
     <ROW Action="AI_DATA_SETTER_RemoveHardwareMonitorMsix" Type="51" Source="RemoveHardwareMonitorMsix" Target="AEYAbABhAGcAcwACADMAAQBTAGMAcgBpAHAAdABTAHIAYwBCAGkAbgBhAHIAeQBSAG8AdwBJAGQAAgBSAGUAbQBvAHYAZQBIAGEAcgBkAHcAYQByAGUATQBvAG4AaQB0AG8AcgBQAGEAYwBrAGEAZwBlAC4AcABzADE="/>
@@ -132,20 +594,32 @@
     <ROW Action="AI_DeleteLzma" Type="1025" Source="lzmaextractor.dll" Target="DeleteLZMAFiles"/>
     <ROW Action="AI_DeleteRCadLzma" Type="51" Source="AI_DeleteRLzma" Target="[AI_SETUPEXEPATH]"/>
     <ROW Action="AI_DeleteRLzma" Type="1281" Source="lzmaextractor.dll" Target="DeleteLZMAFiles"/>
+    <ROW Action="AI_DownloadPrereq" Type="1" Source="Prereq.dll" Target="DownloadPrereq"/>
     <ROW Action="AI_DpiContentScale" Type="1" Source="aicustact.dll" Target="DpiContentScale"/>
     <ROW Action="AI_EnableDebugLog" Type="321" Source="aicustact.dll" Target="EnableDebugLog"/>
     <ROW Action="AI_ExtractCadLzma" Type="51" Source="AI_ExtractLzma" Target="[AI_SETUPEXEPATH]"/>
     <ROW Action="AI_ExtractFiles" Type="1" Source="Prereq.dll" Target="ExtractSourceFiles" AdditionalSeq="AI_DATA_SETTER_AI_ExtractFiles"/>
     <ROW Action="AI_ExtractLzma" Type="1025" Source="lzmaextractor.dll" Target="ExtractLZMAFiles"/>
+    <ROW Action="AI_ExtractPrereq" Type="65" Source="Prereq.dll" Target="ExtractPrereq"/>
     <ROW Action="AI_FindExeLzma" Type="1" Source="lzmaextractor.dll" Target="FindEXE"/>
     <ROW Action="AI_InstallModeCheck" Type="1" Source="aicustact.dll" Target="UpdateInstallMode" WithoutSeq="true"/>
+    <ROW Action="AI_InstallPostPrerequisite" Type="1" Source="Prereq.dll" Target="InstallPostPrereq"/>
+    <ROW Action="AI_InstallPrePrerequisite" Type="65" Source="Prereq.dll" Target="InstallPrePrereq"/>
+    <ROW Action="AI_InstallPrerequisite" Type="1" Source="Prereq.dll" Target="InstallPrereq"/>
+    <ROW Action="AI_MigrateInstallerProps" Type="1" Source="aicustact.dll" Target="MigrateInstallerProps"/>
     <ROW Action="AI_PREPARE_UPGRADE" Type="65" Source="aicustact.dll" Target="PrepareUpgrade"/>
     <ROW Action="AI_PRESERVE_INSTALL_TYPE" Type="65" Source="aicustact.dll" Target="PreserveInstallType"/>
     <ROW Action="AI_RESTORE_AI_SETUPEXEPATH" Type="51" Source="AI_SETUPEXEPATH" Target="[AI_SETUPEXEPATH_ORIGINAL]"/>
     <ROW Action="AI_RESTORE_LOCATION" Type="65" Source="aicustact.dll" Target="RestoreLocation"/>
     <ROW Action="AI_ResolveKnownFolders" Type="1" Source="aicustact.dll" Target="AI_ResolveKnownFolders"/>
+    <ROW Action="AI_ResolvePropertyBaseFolder" Type="1" Source="aicustact.dll" Target="ResolvePropertyBaseFolder" WithoutSeq="true"/>
+    <ROW Action="AI_RestoreInstallerProps" Type="1" Source="aicustact.dll" Target="RestoreInstallerProps" WithoutSeq="true"/>
+    <ROW Action="AI_RollbackPrePrereq" Type="65" Source="Prereq.dll" Target="RollbackPrePrereq" WithoutSeq="true"/>
+    <ROW Action="AI_RollbackPrereq" Type="65" Source="Prereq.dll" Target="RollbackPrereq" WithoutSeq="true"/>
     <ROW Action="AI_SHOW_LOG" Type="65" Source="aicustact.dll" Target="LaunchLogFile" WithoutSeq="true"/>
     <ROW Action="AI_STORE_LOCATION" Type="51" Source="ARPINSTALLLOCATION" Target="[APPDIR]"/>
+    <ROW Action="AI_VerifyPrePrereq" Type="1" Source="Prereq.dll" Target="VerifyPrePrereq"/>
+    <ROW Action="AI_VerifyPrereq" Type="1" Source="Prereq.dll" Target="VerifyPrereq"/>
     <ROW Action="RegisterHardwareMonitorMsix" Type="1025" Source="msixinstaller.dll" Target="InstallMsix" Options="1" AdditionalSeq="AI_DATA_SETTER_RegisterHardwareMonitorMsix"/>
     <ROW Action="RemoveHardwareMonitorMsix" Type="1025" Source="PowerShellScriptLauncher.dll" Target="RunPowerShellFileScript" Options="134217729" AdditionalSeq="AI_DATA_SETTER_RemoveHardwareMonitorMsix"/>
     <ROW Action="SET_APPDIR" Type="307" Source="APPDIR" Target="[ProgramFilesFolder][Manufacturer]\[ProductName]" MultiBuildTarget="DefaultBuild:[ProgramFiles64Folder]HardwareMonitorExtension"/>
@@ -158,6 +632,218 @@
     <ROW Feature_="MainFeature" Component_="ProductInformation"/>
     <ROW Feature_="MainFeature" Component_="AI_ExePath"/>
     <ROW Feature_="MainFeature" Component_="HardwareMonitorExtension.msix"/>
+    <ROW Feature_="MainFeature" Component_="BlackSharp.Core.dll"/>
+    <ROW Feature_="MainFeature" Component_="clretwrc.dll"/>
+    <ROW Feature_="MainFeature" Component_="clrgc.dll"/>
+    <ROW Feature_="MainFeature" Component_="clrgcexp.dll"/>
+    <ROW Feature_="MainFeature" Component_="clrjit.dll"/>
+    <ROW Feature_="MainFeature" Component_="coreclr.dll"/>
+    <ROW Feature_="MainFeature" Component_="createdump.exe"/>
+    <ROW Feature_="MainFeature" Component_="DiskInfoToolkit.dll"/>
+    <ROW Feature_="MainFeature" Component_="HardwareMonitor.TemperatureService.deps.json"/>
+    <ROW Feature_="MainFeature" Component_="HardwareMonitor.TemperatureService.dll"/>
+    <ROW Feature_="MainFeature" Component_="HardwareMonitor.TemperatureService.exe"/>
+    <ROW Feature_="MainFeature" Component_="HidSharp.dll"/>
+    <ROW Feature_="MainFeature" Component_="hostfxr.dll"/>
+    <ROW Feature_="MainFeature" Component_="hostpolicy.dll"/>
+    <ROW Feature_="MainFeature" Component_="libMonoPosixHelper.dll"/>
+    <ROW Feature_="MainFeature" Component_="LibreHardwareMonitorLib.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.CSharp.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.DiaSymReader.Native.amd64.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.Caching.Abstractions.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.Configuration.Abstractions.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.DependencyInjection.Abstractions.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.Diagnostics.Abstractions.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.FileProviders.Abstractions.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.Hosting.Abstractions.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.Logging.Abstractions.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.Options.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.Primitives.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.VisualBasic.Core.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.VisualBasic.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Win32.Primitives.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Win32.Registry.dll"/>
+    <ROW Feature_="MainFeature" Component_="Mono.Posix.NETStandard.dll"/>
+    <ROW Feature_="MainFeature" Component_="MonoPosixHelper.dll"/>
+    <ROW Feature_="MainFeature" Component_="mscordaccore.dll"/>
+    <ROW Feature_="MainFeature" Component_="mscordaccore_amd64_amd64_11.0.126.57004.dll"/>
+    <ROW Feature_="MainFeature" Component_="mscordbi.dll"/>
+    <ROW Feature_="MainFeature" Component_="mscorlib.dll"/>
+    <ROW Feature_="MainFeature" Component_="msquic.dll"/>
+    <ROW Feature_="MainFeature" Component_="netstandard.dll"/>
+    <ROW Feature_="MainFeature" Component_="RAMSPDToolkitNDD.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.AppContext.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Buffers.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.CodeDom.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Collections.Concurrent.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Collections.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Collections.Immutable.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Collections.NonGeneric.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Collections.Specialized.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.ComponentModel.Annotations.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.ComponentModel.DataAnnotations.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.ComponentModel.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.ComponentModel.EventBasedAsync.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.ComponentModel.Primitives.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.ComponentModel.TypeConverter.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Configuration.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Console.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Core.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Data.Common.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Data.DataSetExtensions.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Data.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Diagnostics.Contracts.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Diagnostics.Debug.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Diagnostics.DiagnosticSource.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Diagnostics.EventLog.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Diagnostics.EventLog.Messages.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Diagnostics.FileVersionInfo.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Diagnostics.Process.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Diagnostics.StackTrace.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Diagnostics.TextWriterTraceListener.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Diagnostics.Tools.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Diagnostics.TraceSource.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Diagnostics.Tracing.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Drawing.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Drawing.Primitives.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Dynamic.Runtime.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Formats.Asn1.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Formats.Tar.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Globalization.Calendars.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Globalization.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Globalization.Extensions.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.IO.Compression.Brotli.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.IO.Compression.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.IO.Compression.FileSystem.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.IO.Compression.Native.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.IO.Compression.ZipFile.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.IO.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.IO.FileSystem.AccessControl.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.IO.FileSystem.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.IO.FileSystem.DriveInfo.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.IO.FileSystem.Primitives.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.IO.FileSystem.Watcher.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.IO.IsolatedStorage.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.IO.MemoryMappedFiles.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.IO.Pipelines.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.IO.Pipes.AccessControl.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.IO.Pipes.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.IO.Ports.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.IO.UnmanagedMemoryStream.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Linq.AsyncEnumerable.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Linq.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Linq.Expressions.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Linq.Parallel.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Linq.Queryable.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Management.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Memory.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Net.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Net.Http.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Net.Http.Json.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Net.HttpListener.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Net.Mail.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Net.NameResolution.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Net.NetworkInformation.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Net.Ping.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Net.Primitives.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Net.Quic.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Net.Requests.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Net.Security.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Net.ServerSentEvents.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Net.ServicePoint.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Net.Sockets.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Net.WebClient.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Net.WebHeaderCollection.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Net.WebProxy.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Net.WebSockets.Client.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Net.WebSockets.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Numerics.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Numerics.Vectors.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.ObjectModel.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Private.CoreLib.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Private.DataContractSerialization.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Private.Uri.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Private.Xml.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Private.Xml.Linq.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Reflection.DispatchProxy.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Reflection.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Reflection.Emit.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Reflection.Emit.ILGeneration.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Reflection.Emit.Lightweight.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Reflection.Extensions.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Reflection.Metadata.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Reflection.Primitives.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Reflection.TypeExtensions.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Resources.Reader.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Resources.ResourceManager.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Resources.Writer.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Runtime.CompilerServices.Unsafe.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Runtime.CompilerServices.VisualC.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Runtime.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Runtime.Extensions.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Runtime.Handles.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Runtime.InteropServices.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Runtime.InteropServices.JavaScript.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Runtime.InteropServices.RuntimeInformation.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Runtime.Intrinsics.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Runtime.Loader.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Runtime.Numerics.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Runtime.Serialization.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Runtime.Serialization.Formatters.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Runtime.Serialization.Json.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Runtime.Serialization.Primitives.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Runtime.Serialization.Xml.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Security.AccessControl.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Security.Claims.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Security.Cryptography.Algorithms.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Security.Cryptography.Cng.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Security.Cryptography.Csp.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Security.Cryptography.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Security.Cryptography.Encoding.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Security.Cryptography.OpenSsl.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Security.Cryptography.Primitives.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Security.Cryptography.X509Certificates.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Security.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Security.Principal.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Security.Principal.Windows.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Security.SecureString.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.ServiceModel.Web.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.ServiceProcess.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.ServiceProcess.ServiceController.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Text.Encoding.CodePages.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Text.Encoding.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Text.Encoding.Extensions.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Text.Encodings.Web.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Text.Json.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Text.RegularExpressions.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Threading.AccessControl.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Threading.Channels.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Threading.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Threading.Overlapped.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Threading.Tasks.Dataflow.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Threading.Tasks.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Threading.Tasks.Extensions.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Threading.Tasks.Parallel.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Threading.Thread.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Threading.ThreadPool.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Threading.Timer.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Transactions.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Transactions.Local.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.ValueTuple.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Web.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Web.HttpUtility.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Windows.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Xml.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Xml.Linq.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Xml.ReaderWriter.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Xml.Serialization.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Xml.XDocument.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Xml.XmlDocument.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Xml.XmlSerializer.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Xml.XPath.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Xml.XPath.XDocument.dll"/>
+    <ROW Feature_="MainFeature" Component_="WindowsBase.dll"/>
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.MsiInstExSeqComponent">
     <ROW Action="AI_DOWNGRADE" Condition="AI_NEWERPRODUCTFOUND AND (UILevel &lt;&gt; 5)" Sequence="210"/>
@@ -172,16 +858,19 @@
     <ROW Action="RemoveHardwareMonitorMsix" Condition="( Installed AND ( REMOVE = &quot;ALL&quot; OR AI_INSTALL_MODE = &quot;Remove&quot; ) ) AND ( NOT UPGRADINGPRODUCTCODE )" Sequence="6402"/>
     <ROW Action="AI_DATA_SETTER_RemoveHardwareMonitorMsix" Condition="( Installed AND ( REMOVE = &quot;ALL&quot; OR AI_INSTALL_MODE = &quot;Remove&quot; ) ) AND ( NOT UPGRADINGPRODUCTCODE )" Sequence="6401"/>
     <ROW Action="AI_BACKUP_AI_SETUPEXEPATH" Sequence="99" Builds="DefaultBuild"/>
-    <ROW Action="AI_RESTORE_AI_SETUPEXEPATH" Condition="AI_SETUPEXEPATH_ORIGINAL" Sequence="101" Builds="DefaultBuild"/>
+    <ROW Action="AI_RESTORE_AI_SETUPEXEPATH" Condition="AI_SETUPEXEPATH_ORIGINAL" Sequence="102" Builds="DefaultBuild"/>
     <ROW Action="AI_DeleteCadLzma" Condition="SETUPEXEDIR=&quot;&quot; AND Installed AND (REMOVE&lt;&gt;&quot;ALL&quot;) AND (AI_INSTALL_MODE&lt;&gt;&quot;Remove&quot;) AND (NOT PATCH)" Sequence="199" Builds="DefaultBuild"/>
     <ROW Action="AI_DeleteRCadLzma" Condition="SETUPEXEDIR=&quot;&quot; AND Installed AND (REMOVE&lt;&gt;&quot;ALL&quot;) AND (AI_INSTALL_MODE&lt;&gt;&quot;Remove&quot;) AND (NOT PATCH)" Sequence="198" Builds="DefaultBuild"/>
     <ROW Action="AI_ExtractCadLzma" Condition="SETUPEXEDIR=&quot;&quot; AND Installed AND (REMOVE&lt;&gt;&quot;ALL&quot;) AND (AI_INSTALL_MODE&lt;&gt;&quot;Remove&quot;) AND (NOT PATCH)" Sequence="197" Builds="DefaultBuild"/>
     <ROW Action="AI_FindExeLzma" Condition="SETUPEXEDIR=&quot;&quot; AND Installed AND (REMOVE&lt;&gt;&quot;ALL&quot;) AND (AI_INSTALL_MODE&lt;&gt;&quot;Remove&quot;) AND (NOT PATCH)" Sequence="196" Builds="DefaultBuild"/>
     <ROW Action="AI_ExtractLzma" Condition="SETUPEXEDIR=&quot;&quot; AND Installed AND (REMOVE&lt;&gt;&quot;ALL&quot;) AND (AI_INSTALL_MODE&lt;&gt;&quot;Remove&quot;) AND (NOT PATCH)" Sequence="1549" Builds="DefaultBuild"/>
     <ROW Action="AI_DeleteRLzma" Condition="SETUPEXEDIR=&quot;&quot; AND Installed AND (REMOVE&lt;&gt;&quot;ALL&quot;) AND (AI_INSTALL_MODE&lt;&gt;&quot;Remove&quot;) AND (NOT PATCH)" Sequence="1548" Builds="DefaultBuild"/>
-    <ROW Action="AI_DeleteLzma" Condition="SETUPEXEDIR=&quot;&quot; AND Installed AND (REMOVE&lt;&gt;&quot;ALL&quot;) AND (AI_INSTALL_MODE&lt;&gt;&quot;Remove&quot;) AND (NOT PATCH)" Sequence="6599" Builds="DefaultBuild"/>
+    <ROW Action="AI_DeleteLzma" Condition="SETUPEXEDIR=&quot;&quot; AND Installed AND (REMOVE&lt;&gt;&quot;ALL&quot;) AND (AI_INSTALL_MODE&lt;&gt;&quot;Remove&quot;) AND (NOT PATCH)" Sequence="6598" Builds="DefaultBuild"/>
     <ROW Action="AI_ExtractFiles" Sequence="1399" Builds="DefaultBuild"/>
     <ROW Action="AI_DATA_SETTER_AI_ExtractFiles" Sequence="1398"/>
+    <ROW Action="AI_AppSearchEx" Sequence="101"/>
+    <ROW Action="AI_MigrateInstallerProps" Condition="SETUPEXEDIR AND ((UILevel = 2) OR (UILevel = 3))" Sequence="6599"/>
+    <ROW Action="AI_VerifyPrereq" Sequence="1101"/>
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.MsiInstallUISequenceComponent">
     <ROW Action="AI_PRESERVE_INSTALL_TYPE" Sequence="199"/>
@@ -190,7 +879,14 @@
     <ROW Action="AI_DpiContentScale" Sequence="52"/>
     <ROW Action="AI_EnableDebugLog" Sequence="51"/>
     <ROW Action="AI_BACKUP_AI_SETUPEXEPATH" Sequence="99"/>
-    <ROW Action="AI_RESTORE_AI_SETUPEXEPATH" Condition="AI_SETUPEXEPATH_ORIGINAL" Sequence="101"/>
+    <ROW Action="AI_RESTORE_AI_SETUPEXEPATH" Condition="AI_SETUPEXEPATH_ORIGINAL" Sequence="102"/>
+    <ROW Action="AI_AppSearchEx" Sequence="101"/>
+    <ROW Action="AI_DownloadPrereq" Sequence="1296"/>
+    <ROW Action="AI_ExtractPrereq" Sequence="1297"/>
+    <ROW Action="AI_InstallPrerequisite" Sequence="1298"/>
+    <ROW Action="AI_InstallPostPrerequisite" Sequence="1301"/>
+    <ROW Action="AI_CleanPrereq" Sequence="1302"/>
+    <ROW Action="AI_InstallPrePrerequisite" Condition="Installed" Sequence="1299"/>
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.MsiLaunchConditionsComponent">
     <ROW Condition="((VersionNT &lt;&gt; 501) AND (VersionNT &lt;&gt; 502))" Description="[ProductName] cannot be installed on [WindowsTypeNT5XDisplay]." DescriptionLocId="AI.LaunchCondition.NoNT5X" IsPredefined="true" Builds="DefaultBuild"/>
@@ -217,11 +913,27 @@
     <ROW Registry="Software" Root="-1" Key="Software" Name="\"/>
     <ROW Registry="Version" Root="-1" Key="Software\[Manufacturer]\[ProductName]" Name="Version" Value="[ProductVersion]" Component_="ProductInformation"/>
   </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiServCtrlComponent">
+    <ROW ServiceControl="HardwareMonitorTemperatures" Name="HardwareMonitorTemperatures" Event="163" Wait="1" Component_="HardwareMonitor.TemperatureService.exe"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiServInstComponent">
+    <ROW ServiceInstall="HardwareMonitorTemperatures" Name="HardwareMonitorTemperatures" DisplayName="Hardware Monitor Temperatures" ServiceType="16" StartType="2" ErrorControl="1" Dependencies="PawnIO[~][~]" Component_="HardwareMonitor.TemperatureService.exe" Description="Read-only CPU, GPU and drive temperatures for PowerToys Command Palette."/>
+  </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.MsiThemeComponent">
     <ATTRIBUTE name="UsedTheme" value="classic"/>
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.MsiUpgradeComponent">
     <ROW UpgradeCode="[|UpgradeCode]" VersionMin="0.0.1" VersionMax="[|ProductVersion]" Attributes="257" ActionProperty="OLDPRODUCTS"/>
     <ROW UpgradeCode="[|UpgradeCode]" VersionMin="[|ProductVersion]" Attributes="2" ActionProperty="AI_NEWERPRODUCTFOUND"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.PreReqComponent">
+    <ROW PrereqKey="PAWNIO" DisplayName="PawnIO" VersionMin="2.0.0" SetupFileUrl="installer\payload\PawnIO_setup.exe" Location="0" ExactSize="0" Operator="1" ComLine="-install" BasicUiComLine="-install -silent" NoUiComLine="-install -silent" Options="yx" TargetName="PawnIO_setup.exe"/>
+    <ATTRIBUTE name="PrereqsOrder" value="PAWNIO"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.PreReqSearchComponent">
+    <ROW SearchKey="DisplayVersion" Prereq="PAWNIO" SearchType="2" SearchString="HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\PawnIO\DisplayVersion" VerMin="2.0.0" Order="1" Property="PreReqSearch"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.SynchronizedFolderComponent">
+    <ROW Directory_="TemperatureService_1_Dir" SourcePath="installer\payload\TemperatureService" Feature="MainFeature" ExcludePattern="\*.pdb" ExcludeSubFolders="true"/>
   </COMPONENT>
 </DOCUMENT>

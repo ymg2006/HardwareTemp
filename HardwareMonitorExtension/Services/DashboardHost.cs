@@ -78,11 +78,11 @@ public static class DashboardHost
     private const string FallbackHtml =
         """
         <!DOCTYPE html>
-        <html lang="zh-CN"><head><meta charset="utf-8"><title>Hardware Monitor</title>
+        <html lang="en-US"><head><meta charset="utf-8"><title>Hardware Monitor</title>
         <style>body{font:14px/1.5 Segoe UI,sans-serif;background:#0b0d10;color:#e8eef7;padding:24px}
         </style></head><body>
         <h1>Hardware Monitor</h1>
-        <p>完整看板未随包释放，请将项目中的 <code>index.html</code> 复制到本目录。</p>
+        <p>The full dashboard was not included in this package. Copy the project's <code>index.html</code> into this directory.</p>
         </body></html>
         """;
 }

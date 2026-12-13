@@ -10,7 +10,11 @@ Open `HardwareMonitor.aip` in Advanced Installer 24.2.1 or newer to edit the x64
 
 The script uses the existing .NET 11 MSIX build with `-SkipInstaller`, so Inno Setup is not required. It verifies the MSIX identity/version/architecture, checks the CMS signature and matching public certificate, stages the payload, updates the MSI version/output name and builds the setup EXE. This signature check does not install certificate trust or replace Windows' full package verification at installation time.
 
-Output: `artifacts/AdvancedInstaller/HardwareMonitorExtension-Setup-0.1.7-x64.exe` for the current version.
+Output: `artifacts/AdvancedInstaller/HardwareMonitorExtension-Setup-0.1.11-x64.exe` for the current version.
+
+Setup bundles the unmodified official [PawnIO 2.2.0 installer](https://github.com/namazso/PawnIO.Setup/releases/tag/2.2.0) as a pre-install prerequisite. A 64-bit HKLM DisplayVersion search preserves existing PawnIO 2.0+ installations. The build downloads only the pinned asset when absent, checks SHA-256 `1F519A22E47187F70A1379A48CA604981C4FCF694F4E65B734AAA74A9FBA3032` and requires its valid official Authenticode signature. Silent setup uses `-install -silent`. A requested driver reboot must be completed before expecting readings. The shared driver is retained on extension uninstall.
+
+The build publishes the self-contained .NET 11 service and synchronizes its payload folder. It installs under the fixed `Program Files\HardwareMonitor\TemperatureService` path independently of the selectable MSIX staging folder. Native MSI ServiceInstall/ServiceControl tables register `HardwareMonitorTemperatures` as automatic LocalSystem, depend on PawnIO, start after installation, stop before file updates, and stop/remove on uninstall. Only the service reads hardware. The extension is an unelevated display client. No scheduled task or interactive elevation control is included in the extension.
 
 Options:
 
@@ -39,7 +43,7 @@ The installer retains the public trust certificate on uninstall because it may b
 
 - Signed .NET 11 x64 MSIX built successfully; signature entry, CMS signature, matching CER and package identity checked.
 - Advanced Installer setup EXE built successfully and passed Advanced Installer's MSI validation.
-- Automated AIP checks verified x64 architecture, required payloads, absence of PFX, deferred elevation for certificate trust, user impersonation for MSIX registration/removal, trust-before-registration ordering and upgrade-safe uninstall conditions.
+- Automated AIP and compiled MSI checks verify x64 architecture, required payloads, absence of PFX, fixed Program Files ancestry for the service executable, automatic LocalSystem account, PawnIO dependency, service lifecycle flags, deferred certificate trust, user impersonation for MSIX registration/removal and upgrade-safe uninstall conditions. AIP checks also verify the pinned PawnIO prerequisite and compatible-version detection.
 - The uninstall script passed a mocked deployment check that excludes packages with another publisher.
 - The EXE was extracted without installation, and its compiled MSI database passed the elevation, user context, native MSIX action, action order and upgrade-condition checks. Repeat with `./installer/Test-AdvancedInstallerProject.ps1 -MsiPath <extracted-msi>`.
 

@@ -22,13 +22,13 @@ internal sealed partial class SensorChartPage : ContentPage
         _hub = hub;
         _sensorId = sensorId;
         Icon = new IconInfo("📈");
-        Title = "读数详情";
-        Name = "查看";
+        Title = "Sensor details";
+        Name = "View";
         Commands =
         [
             new CommandContextItem(new OpenDashboardCommand())
             {
-                Title = "打开实时图表看板",
+                Title = "Open live dashboard",
                 Icon = new IconInfo("🌐"),
             },
         ];
@@ -62,7 +62,7 @@ internal sealed partial class SensorChartPage : ContentPage
         var snap = _hub.Snapshot;
         var sensor = snap.Find(_sensorId);
         if (sensor is null)
-            return [new MarkdownContent($"# 未找到读数\n\n`{_sensorId}` 不在当前快照中。")];
+            return [new MarkdownContent($"# Sensor not found\n\n`{_sensorId}` is not in the current snapshot.")];
 
         var series = _hub.History.Snapshot(_sensorId);
 
@@ -71,14 +71,14 @@ internal sealed partial class SensorChartPage : ContentPage
         sb.AppendLine();
         sb.AppendLine(CultureInfo.CurrentCulture, $"{sensor.Name}");
         sb.AppendLine();
-        sb.AppendLine(CultureInfo.CurrentCulture, $"- 来源：`{sensor.Source}`");
-        sb.AppendLine(CultureInfo.CurrentCulture, $"- 硬件：{sensor.HardwareName} · 分组：{sensor.Group}");
-        sb.AppendLine(CultureInfo.CurrentCulture, $"- 历史点：{series.Count}/180");
+        sb.AppendLine(CultureInfo.CurrentCulture, $"- Source: `{sensor.Source}`");
+        sb.AppendLine(CultureInfo.CurrentCulture, $"- Hardware: {sensor.HardwareName} · Group: {sensor.Group}");
+        sb.AppendLine(CultureInfo.CurrentCulture, $"- History points: {series.Count}/180");
         sb.AppendLine();
 
         if (series.Count < 2)
         {
-            sb.AppendLine("_采样中，稍候即可看到趋势…_");
+            sb.AppendLine("_Collecting samples; the trend will appear shortly…_");
             return [new MarkdownContent(sb.ToString())];
         }
 
@@ -118,25 +118,25 @@ internal sealed partial class SensorChartPage : ContentPage
         // Append a time axis below the chart; asciichart-sharp has no X-axis API.
         var timeAxis = BuildTimeAxis(picked);
 
-        sb.AppendLine("## 趋势（asciichart · 代码绘制，非位图）");
+        sb.AppendLine("## Trend (asciichart · text chart)");
         sb.AppendLine();
         sb.AppendLine("```");
         sb.AppendLine(chart);
         sb.AppendLine(timeAxis);
         sb.AppendLine("```");
         sb.AppendLine();
-        sb.AppendLine(CultureInfo.CurrentCulture, $"当前 **{sensor.DisplayValue}** · 单位 `{sensor.Unit}` · 窗口约 3 分钟 · 点 {sampled.Length}/{series.Count}");
+        sb.AppendLine(CultureInfo.CurrentCulture, $"Current **{sensor.DisplayValue}** · Unit `{sensor.Unit}` · Approximately 3-minute window · Points {sampled.Length}/{series.Count}");
 
         if (isTemp)
         {
             sb.AppendLine();
-            sb.AppendLine(CultureInfo.CurrentCulture, $"阈值：偏热 {ThresholdPolicy.WarmC:0}° · 过热 {ThresholdPolicy.HotC:0}° · 危险 {ThresholdPolicy.CriticalC:0}°");
+            sb.AppendLine(CultureInfo.CurrentCulture, $"Thresholds: Warm {ThresholdPolicy.WarmC:0}° · Hot {ThresholdPolicy.HotC:0}° · Critical {ThresholdPolicy.CriticalC:0}°");
         }
 
         sb.AppendLine();
-        sb.AppendLine("## 近期采样");
+        sb.AppendLine("## Recent samples");
         sb.AppendLine();
-        sb.AppendLine("| 时间 | 值 |");
+        sb.AppendLine("| Time | Value |");
         sb.AppendLine("| --- | --- |");
         foreach (var (ts, v) in series.TakeLast(8).Reverse())
         {

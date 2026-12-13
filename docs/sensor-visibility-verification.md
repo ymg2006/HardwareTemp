@@ -1,3 +1,5 @@
+> Historical report: superseded by the temperature-only product. See [current verification](temperature-verification.md). The features described below are excluded from the current build.
+
 # Sensor visibility: build, testing and final verification
 
 Date: December 13, 2026.
@@ -13,7 +15,7 @@ Date: December 13, 2026.
 - Preferences are atomically saved beside the existing user settings. Remembered sensor descriptors retain individual choices and category/type information for disconnected devices. Discovery does not overwrite choices or write preferences each sampling tick.
 - Device arrival/removal notifications coalesce into a refresh on the existing sampling loop. Newly readable sensors are discovered from every complete snapshot. If Windows refuses WMI event subscription, normal LHM collection discovery remains available; no additional polling timer is introduced.
 - An empty dashboard snapshot clears readings and charts. Visibility refreshes continue while charts are paused. Loaded script elements are removed after each refresh.
-- The README and 147 existing comments across 25 source/build/installer files were translated into English. Existing runtime labels were preserved. New visibility UI text and this documentation are English.
+- The README, comments, all remaining runtime labels and the historical specification are English. This includes extension names, settings, commands, Dock messages, chart headings, sensor labels, dashboard controls, demo data and fallback messages. The dashboard declares an English locale, and WinGet uses its existing English default locale; the Chinese locale manifest was removed. Hardware group comparisons and default-pin selection were updated together, preserving stable sensor identifiers and settings keys.
 
 ## Automated evidence
 
@@ -33,7 +35,7 @@ Run the complete checks from the repository root:
 | .NET 11 ARM64 Debug cross-compilation | Passed |
 | Core visibility and chart checks | 61 passed |
 | Shipped dashboard behavior checks | 3 passed |
-| English README/comment audit | Passed |
+| English-only tracked text audit | Passed (no Han characters) |
 | `git diff --check` | Passed |
 
 The warning cleanup reduced the original 69 source warnings to **zero warnings and zero errors** in x64 and ARM64 Debug and Release builds. Verification rebuilds from source with warnings treated as errors, including the test executable. Nullable chart options and colors are annotated correctly, intentional ANSI color aliases are explicit, private collection types match their actual implementations, and numeric/date formatting uses explicit culture providers. All 141 ANSI color names retain their original numeric values. Chart checks cover default options, English/French decimal formatting and multiple series colors. No warning suppression was added.
@@ -59,3 +61,7 @@ The following checks require the installed extension and representative hardware
 5. Run on an ARM64 device. ARM64 compilation was verified on the x64 workstation.
 
 The signed x64 MSIX and an Advanced Installer setup EXE were subsequently built and validated; see [Advanced Installer packaging](advanced-installer.md). Installation and live host deployment were not run. Live UI, hardware and OS lifecycle validation remain pending.
+
+## English-only follow-up (0.1.8.0)
+
+`verify.ps1` now checks all tracked text files for Han characters before building. The full translation was followed by x64/ARM64 Release builds with warnings treated as errors, the existing 61 core/chart checks and three dashboard behavior checks, and a rebuilt signed x64 MSIX and Advanced Installer setup. The translated extension still needs to be loaded in Command Palette for interactive visual verification. The package version is now `0.1.8.0` so Windows can apply it over `0.1.7.0`. Install the rebuilt setup, reload the extension and reopen the dashboard to load the updated packaged assets.

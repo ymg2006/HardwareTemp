@@ -24,32 +24,32 @@ internal sealed partial class HardwareMonitorSettingsManager : JsonSettingsManag
 
     private readonly TextSetting _refreshMs = new(
         Namespaced(nameof(RefreshMs)),
-        "内容页刷新间隔 (ms)",
-        "500–3000，页面可见时生效",
+        "Content page refresh interval (ms)",
+        "500–3000 ms; applies while the page is visible",
         "1000");
 
     private readonly TextSetting _hotC = new(
         Namespaced(nameof(HotC)),
-        "过热阈值 (°C)",
-        "达到该温度显示橙色",
+        "Hot temperature threshold (°C)",
+        "Show orange at or above this temperature",
         "80");
 
     private readonly TextSetting _critC = new(
         Namespaced(nameof(CriticalC)),
-        "危险阈值 (°C)",
-        "达到该温度显示红色并预警",
+        "Critical temperature threshold (°C)",
+        "Show red and a warning at or above this temperature",
         "90");
 
     private readonly ToggleSetting _compactDefault = new(
         Namespaced(nameof(CompactByDefault)),
-        "默认紧凑布局",
-        "打开列表时隐藏次要字段（Compact）",
+        "Use compact layout by default",
+        "Hide secondary fields when opening the sensor list",
         false);
 
     private readonly ToggleSetting _mergeLoad = new(
         Namespaced(nameof(MergeLoadInDock)),
-        "快捷栏合并显示占用",
-        "温度读数后附加同硬件占用百分比，节省空间",
+        "Show load alongside Dock temperatures",
+        "Append the same device's load percentage to its temperature reading to save space",
         true);
 
     public int RefreshMs => ParseInt(_refreshMs.Value, 1000, 500, 3000);

@@ -7,9 +7,10 @@
     <PackageVersion Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="9.0.0-preview.24508.2" />
     <PackageVersion Include="Microsoft.Windows.CsWinRT" Version="2.2.0" />
     <PackageVersion Include="Microsoft.Windows.SDK.BuildTools.MSIX" Version="1.7.20250829.1" />
-    <PackageVersion Include="LibreHardwareMonitorLib" Version="0.9.4" />
+    <PackageVersion Include="LibreHardwareMonitorLib" Version="0.9.6" />
     <PackageVersion Include="Shmuelie.WinRTServer" Version="2.1.1" />
-    <PackageVersion Include="System.Management" Version="9.0.0" />
+    <PackageVersion Include="System.Management" Version="10.0.3" />
+    <PackageVersion Include="System.ServiceProcess.ServiceController" Version="10.0.3" />
     <PackageVersion Include="System.Diagnostics.PerformanceCounter" Version="9.0.0" />
     <PackageVersion Include="System.Drawing.Common" Version="9.0.0" />
   </ItemGroup>

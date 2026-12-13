@@ -16,7 +16,7 @@ public sealed partial class SensorService : IDisposable
     private readonly SemaphoreSlim _gate = new(1, 1);
     private bool _lhmReady;
     private Computer? _computer;
-    private string _backendLabel = "初始化中";
+    private string _backendLabel = "Initializing";
     private bool _disposed;
     private int _sampleFailures;
     private ManagementEventWatcher? _deviceWatcher;
@@ -64,10 +64,10 @@ public sealed partial class SensorService : IDisposable
     {
         var pawn = PawnIoLocator.FindInstallDirectory();
         if (!lhm)
-            return pawn is null ? "LHM 打开失败 · 无 PawnIO" : "LHM 打开失败 · PawnIO 已安装";
+            return pawn is null ? "LHM initialization failed · PawnIO not installed" : "LHM initialization failed · PawnIO installed";
         return pawn is null
-            ? "LibreHardwareMonitor（无 PawnIO）"
-            : "LibreHardwareMonitor + PawnIO 已安装";
+            ? "LibreHardwareMonitor (PawnIO not installed)"
+            : "LibreHardwareMonitor + PawnIO installed";
     }
 
     private bool TryOpenLibreHardwareMonitor()
@@ -209,15 +209,15 @@ public sealed partial class SensorService : IDisposable
         }
 
         // Provide CPU load through the performance counter when LHM has no reading.
-        if (!list.Any(s => s.Kind == SensorKind.Load && s.Group == "处理器"))
+        if (!list.Any(s => s.Kind == SensorKind.Load && s.Group == "CPU"))
         {
             var cpuLoad = TryReadCpuCounter();
             if (cpuLoad is not null)
             {
                 list.Add(new SensorReading(
                     "perf:cpu-total",
-                    "处理器",
-                    "CPU 占用",
+                    "CPU",
+                    "CPU load",
                     "PerformanceCounter",
                     SensorKind.Load,
                     cpuLoad.Value,
@@ -246,20 +246,20 @@ public sealed partial class SensorService : IDisposable
             // Discard those invalid readings to avoid displaying a misleading 0 degrees Celsius.
             list.RemoveAll(s =>
                 s.Kind == SensorKind.Temperature &&
-                s.Group == "处理器" &&
+                s.Group == "CPU" &&
                 s.Value <= 0);
             return;
         }
 
         // Prefer Package/Tctl/Tdie, then the first CPU temperature, otherwise add a new reading.
         var idx = list.FindIndex(s =>
-            s.Kind == SensorKind.Temperature && s.Group == "处理器" &&
+            s.Kind == SensorKind.Temperature && s.Group == "CPU" &&
             (s.Name.Contains("Package", StringComparison.OrdinalIgnoreCase) ||
              s.Name.Contains("Tctl", StringComparison.OrdinalIgnoreCase) ||
              s.Name.Contains("Tdie", StringComparison.OrdinalIgnoreCase)));
         if (idx < 0)
             idx = list.FindIndex(s =>
-                s.Kind == SensorKind.Temperature && s.Group == "处理器");
+                s.Kind == SensorKind.Temperature && s.Group == "CPU");
 
         if (idx >= 0)
         {
@@ -273,23 +273,23 @@ public sealed partial class SensorService : IDisposable
         {
             list.Add(new SensorReading(
                 "helper:cpu-tctl",
-                "处理器",
-                "CPU 封装温度 (Tctl)",
+                "CPU",
+                "CPU package temperature (Tctl)",
                 "Elevated helper · LHM",
                 SensorKind.Temperature,
                 elevated.Value,
                 "°C",
                 "CPU",
-                "CPU 封装",
+                "CPU package",
                 null));
         }
     }
 
     private static void FixupCpuPower(List<SensorReading> list)
     {
-        var load = list.FirstOrDefault(s => s.Kind == SensorKind.Load && s.Group == "处理器")?.Value ?? 15.0;
+        var load = list.FirstOrDefault(s => s.Kind == SensorKind.Load && s.Group == "CPU")?.Value ?? 15.0;
         var cpuPower = list
-            .Where(s => s.Kind == SensorKind.Power && s.Group == "处理器")
+            .Where(s => s.Kind == SensorKind.Power && s.Group == "CPU")
             .ToList();
 
         var hasReal = cpuPower.Any(p => p.Value > 0.5);
@@ -304,14 +304,14 @@ public sealed partial class SensorService : IDisposable
             // Replace unusable zero power readings with the estimate.
             for (var i = 0; i < list.Count; i++)
             {
-                if (list[i].Kind == SensorKind.Power && list[i].Group == "处理器" && list[i].Value <= 0.5)
+                if (list[i].Kind == SensorKind.Power && list[i].Group == "CPU" && list[i].Value <= 0.5)
                 {
                     list[i] = list[i] with
                     {
                         Value = est,
                         Unit = "W",
                         Source = list[i].Source + " · est(load×TDP)",
-                        Name = list[i].Name.Contains("估算") ? list[i].Name : list[i].Name + "（估算）",
+                        Name = list[i].Name.Contains("estimated") ? list[i].Name : list[i].Name + " (estimated)",
                     };
                 }
             }
@@ -320,14 +320,14 @@ public sealed partial class SensorService : IDisposable
         {
             list.Add(new SensorReading(
                 "est:cpu-ppt",
-                "处理器",
-                "CPU 封装功率（估算）",
+                "CPU",
+                "CPU package power (estimated)",
                 "Estimated · load×TDP65",
                 SensorKind.Power,
                 est,
                 "W",
                 "CPU",
-                "CPU 功率",
+                "CPU power",
                 null));
         }
     }
@@ -417,13 +417,13 @@ public sealed partial class SensorService : IDisposable
 
     private static string MapGroup(IHardware hardware) => hardware.HardwareType switch
     {
-        HardwareType.Cpu => "处理器",
-        HardwareType.GpuNvidia or HardwareType.GpuAmd or HardwareType.GpuIntel => "显卡",
-        HardwareType.Storage => "存储",
-        HardwareType.Motherboard => "主板",
-        HardwareType.Memory => "内存",
-        HardwareType.Battery => "电池",
-        HardwareType.Network => "网络",
+        HardwareType.Cpu => "CPU",
+        HardwareType.GpuNvidia or HardwareType.GpuAmd or HardwareType.GpuIntel => "GPU",
+        HardwareType.Storage => "Storage",
+        HardwareType.Motherboard => "Motherboard",
+        HardwareType.Memory => "Memory",
+        HardwareType.Battery => "Battery",
+        HardwareType.Network => "Network",
         _ => hardware.HardwareType.ToString(),
     };
 
@@ -444,16 +444,16 @@ public sealed partial class SensorService : IDisposable
         if (n.Contains("Package", StringComparison.OrdinalIgnoreCase) ||
             n.Contains("Tctl", StringComparison.OrdinalIgnoreCase) ||
             n.Contains("Tdie", StringComparison.OrdinalIgnoreCase))
-            return $"{prefix} 封装";
+            return $"{prefix} Package";
         if (n.Contains("Hot Spot", StringComparison.OrdinalIgnoreCase) ||
             n.Contains("Junction", StringComparison.OrdinalIgnoreCase))
-            return $"{prefix} 热点";
+            return $"{prefix} Hot spot";
         if (n.Equals("Total", StringComparison.OrdinalIgnoreCase) ||
             n.Contains("CPU Total", StringComparison.OrdinalIgnoreCase) ||
             n.Equals("Core", StringComparison.OrdinalIgnoreCase) && hardware.HardwareType == HardwareType.Cpu)
             return prefix;
         if (n.Contains("Temperature", StringComparison.OrdinalIgnoreCase) && hardware.HardwareType == HardwareType.Storage)
-            return $"{prefix} 温度";
+            return $"{prefix} Temperature";
 
         return $"{prefix} {Truncate(n, 18)}";
     }
@@ -492,8 +492,8 @@ public sealed partial class SensorService : IDisposable
                 var name = obj["InstanceName"]?.ToString() ?? "ACPI";
                 list.Add(new SensorReading(
                     $"acpi:{name}",
-                    "主板",
-                    $"ACPI 热区 {name}",
+                    "Motherboard",
+                    $"ACPI thermal zone {name}",
                     "WMI · MSAcpi_ThermalZoneTemperature",
                     SensorKind.Temperature,
                     c,
@@ -513,8 +513,8 @@ public sealed partial class SensorService : IDisposable
         {
             list.Add(new SensorReading(
                 "perf:cpu-total",
-                "处理器",
-                "CPU 占用",
+                "CPU",
+                "CPU load",
                 "PerformanceCounter",
                 SensorKind.Load,
                 load.Value,
@@ -528,14 +528,14 @@ public sealed partial class SensorService : IDisposable
         {
             list.Add(new SensorReading(
                 "status:none",
-                "状态",
-                "无法读取传感器",
-                "请检查 PawnIO / 管理员权限",
+                "Status",
+                "Unable to read sensors",
+                "Check PawnIO installation / administrator permissions",
                 SensorKind.Other,
                 0,
                 string.Empty,
                 "—",
-                "无数据",
+                "No data",
                 null));
         }
 
@@ -557,11 +557,11 @@ public sealed partial class SensorService : IDisposable
 
         static int GroupRank(string g) => g switch
         {
-            "处理器" => 0,
-            "显卡" => 1,
-            "存储" => 2,
-            "主板" => 3,
-            "内存" => 4,
+            "CPU" => 0,
+            "GPU" => 1,
+            "Storage" => 2,
+            "Motherboard" => 3,
+            "Memory" => 4,
             _ => 9,
         };
 

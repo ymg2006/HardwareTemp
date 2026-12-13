@@ -16,8 +16,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Version>0.1.7.0</Version>
-    <AppxPackageVersion>0.1.7.0</AppxPackageVersion>
+    <Version>0.1.11.0</Version>
+    <AppxPackageVersion>0.1.11.0</AppxPackageVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -54,10 +54,6 @@
     <PackageReference Include="Microsoft.CommandPalette.Extensions" />
     <PackageReference Include="Microsoft.Windows.CsWinRT" />
     <PackageReference Include="Shmuelie.WinRTServer" />
-    <PackageReference Include="LibreHardwareMonitorLib" />
-    <PackageReference Include="System.Management" />
-    <PackageReference Include="System.Diagnostics.PerformanceCounter" />
-    <PackageReference Include="System.Drawing.Common" />
 
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools.MSIX">
       <PrivateAssets>all</PrivateAssets>
@@ -94,6 +90,12 @@
       </PackagingOutputs>
     </ItemGroup>
   </Target>
+  <!-- Retired features remain in source history but are excluded from this temperature-only product. -->
+  <ItemGroup>
+    <Compile Remove="Services\**\*.cs;Pages\**\*.cs;Dock\**\*.cs;SensorHub.cs;HardwareMonitorCommandsProvider.cs;HardwareMonitorSettingsManager.cs" />
+    <Content Remove="Assets\index.html;Assets\app.js;Assets\styles.css;Assets\live-data.js" />
+    <None Remove="Assets\index.html;Assets\app.js;Assets\styles.css;Assets\live-data.js" />
+  </ItemGroup>
 </Project>
 
 

@@ -98,12 +98,12 @@ public sealed record SensorReading(
     {
         var prefix = Group switch
         {
-            "处理器" => "C",
-            "显卡" => "G",
-            "存储" => "S",
-            "主板" => "M",
-            "内存" => "R",
-            "电池" => "B",
+            "CPU" => "C",
+            "GPU" => "G",
+            "Storage" => "S",
+            "Motherboard" => "M",
+            "Memory" => "R",
+            "Battery" => "B",
             _ => "#",
         };
         return $"{prefix} {FormatDockTitle(mergeLoad)}";

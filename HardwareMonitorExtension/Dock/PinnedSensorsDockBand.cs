@@ -20,7 +20,7 @@ public sealed partial class PinnedSensorsDockBand : WrappedDockItem, IDisposable
     private bool _hooked;
 
     public PinnedSensorsDockBand(SensorHub hub)
-        : base([], "hardwaremonitor.pinned_band", "硬件读数")
+        : base([], "hardwaremonitor.pinned_band", "Hardware readings")
     {
         _hub = hub;
         Icon = new IconInfo("🌡");
@@ -85,7 +85,7 @@ public sealed partial class PinnedSensorsDockBand : WrappedDockItem, IDisposable
         if (sensor is null)
         {
             item.Title = "--";
-            item.Subtitle = "暂无数据";
+            item.Subtitle = "No data available";
             item.Icon = new IconInfo("🌡");
             return;
         }

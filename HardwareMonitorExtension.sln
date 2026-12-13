@@ -1,8 +1,11 @@
+
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "HardwareMonitorExtension", "HardwareMonitorExtension\HardwareMonitorExtension.csproj", "{8C5E2A10-7B4D-4F3A-9E21-6D8B0C4A5F11}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TemperatureService", "TemperatureService\TemperatureService.csproj", "{E787E244-80BC-4398-B4F4-9B99B723F650}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -24,5 +27,16 @@ Global
 		{8C5E2A10-7B4D-4F3A-9E21-6D8B0C4A5F11}.Release|ARM64.ActiveCfg = Release|ARM64
 		{8C5E2A10-7B4D-4F3A-9E21-6D8B0C4A5F11}.Release|ARM64.Build.0 = Release|ARM64
 		{8C5E2A10-7B4D-4F3A-9E21-6D8B0C4A5F11}.Release|ARM64.Deploy.0 = Release|ARM64
+		{E787E244-80BC-4398-B4F4-9B99B723F650}.Debug|x64.ActiveCfg = Debug|x64
+		{E787E244-80BC-4398-B4F4-9B99B723F650}.Debug|x64.Build.0 = Debug|x64
+		{E787E244-80BC-4398-B4F4-9B99B723F650}.Debug|ARM64.ActiveCfg = Debug|ARM64
+		{E787E244-80BC-4398-B4F4-9B99B723F650}.Debug|ARM64.Build.0 = Debug|ARM64
+		{E787E244-80BC-4398-B4F4-9B99B723F650}.Release|x64.ActiveCfg = Release|x64
+		{E787E244-80BC-4398-B4F4-9B99B723F650}.Release|x64.Build.0 = Release|x64
+		{E787E244-80BC-4398-B4F4-9B99B723F650}.Release|ARM64.ActiveCfg = Release|ARM64
+		{E787E244-80BC-4398-B4F4-9B99B723F650}.Release|ARM64.Build.0 = Release|ARM64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
 	EndGlobalSection
 EndGlobal

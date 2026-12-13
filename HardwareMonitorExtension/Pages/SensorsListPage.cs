@@ -29,9 +29,9 @@ internal sealed partial class SensorsListPage : ListPage
         _settings = settings;
         _compact = settings.CompactByDefault;
         Icon = new IconInfo("🌡");
-        Title = "硬件监视器";
-        Name = "打开";
-        PlaceholderText = "筛选传感器…";
+        Title = "Hardware Monitor";
+        Name = "Open";
+        PlaceholderText = "Filter sensors…";
         EnsureHubHook();
     }
 
@@ -131,7 +131,7 @@ internal sealed partial class SensorsListPage : ListPage
 
         // Compact prioritizes up to three temperatures, load and power per group, then includes every remaining visible metric.
         var result = new List<SensorReading>();
-        foreach (var g in new[] { "处理器", "显卡", "存储", "主板", "内存", "电池", "网络", "其他" })
+        foreach (var g in new[] { "CPU", "GPU", "Storage", "Motherboard", "Memory", "Battery", "Network", "Other" })
         {
             var temps = sensors.Where(s => s.Group == g && s.Kind == SensorKind.Temperature).ToList();
             result.AddRange(temps.Count <= 3 ? temps : temps.Take(3));
@@ -142,8 +142,8 @@ internal sealed partial class SensorsListPage : ListPage
         }
 
         // If no CPU temperature was selected, include every visible CPU temperature.
-        if (!result.Any(s => s.Group == "处理器" && s.Kind == SensorKind.Temperature))
-            result.InsertRange(0, sensors.Where(s => s.Group == "处理器" && s.Kind == SensorKind.Temperature));
+        if (!result.Any(s => s.Group == "CPU" && s.Kind == SensorKind.Temperature))
+            result.InsertRange(0, sensors.Where(s => s.Group == "CPU" && s.Kind == SensorKind.Temperature));
 
         // Append remaining visible sensors, including Other and fan readings.
         foreach (var s in sensors)
@@ -174,7 +174,7 @@ internal sealed partial class SensorsListPage : ListPage
         // Show the short value in Title and the name in Subtitle so long identifiers cannot crowd out readings.
         item.Title = sensor.FormatListTitle();
         item.Subtitle = stale
-            ? $"{sensor.ShortLabel} · {sensor.Name} · 可能过期"
+            ? $"{sensor.ShortLabel} · {sensor.Name} · May be stale"
             : $"{sensor.ShortLabel} · {sensor.Name}";
 
         var nextIcon = IconKey(sensor);
@@ -217,12 +217,12 @@ internal sealed partial class SensorsListPage : ListPage
         [
             new CommandContextItem(new TogglePinSensorCommand(_hub, sensorId))
             {
-                Title = "固定到快捷栏 / 取消固定",
+                Title = "Pin to Dock / Unpin",
                 Icon = new IconInfo("📌"),
             },
             new CommandContextItem(new SensorChartPage(_hub, sensorId))
             {
-                Title = "查看趋势图",
+                Title = "View trend chart",
                 Icon = new IconInfo("📈"),
             },
         ];
@@ -236,7 +236,7 @@ internal sealed partial class SensorsListPage : ListPage
         var pinCount = _hub.Pinned?.Ids.Count ?? 0;
         var tempCount = visible.Count(s => s.Kind == SensorKind.Temperature);
 
-        _footerItem.Title = $"{visible.Count} 项 · 温度 {tempCount} · 已固定 {pinCount} · 峰值 {Math.Round(peak)}°C{ThresholdPolicy.Marker(level)}";
+        _footerItem.Title = $"{visible.Count} sensors · Temperatures {tempCount} · Pinned {pinCount} · Peak {Math.Round(peak)}°C{ThresholdPolicy.Marker(level)}";
         _footerItem.Subtitle = $"{_hub.BackendLabel} · {snap.Timestamp:HH:mm:ss}";
         _footerItem.Icon = new IconInfo("↻");
     }
