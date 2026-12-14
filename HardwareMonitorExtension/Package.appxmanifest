@@ -14,8 +14,8 @@
     Version="0.1.16.0" />
 
   <Properties>
-    <DisplayName>Hardware Monitor (PawnIO)</DisplayName>
-    <PublisherDisplayName>HardwareMonitor</PublisherDisplayName>
+    <DisplayName>HardwareTemp</DisplayName>
+    <PublisherDisplayName>ymg2006</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
 
@@ -33,7 +33,7 @@
       Executable="$targetnametoken$.exe"
       EntryPoint="$targetentrypoint$">
       <uap:VisualElements
-        DisplayName="Hardware Monitor (PawnIO)"
+        DisplayName="HardwareTemp"
         Description="CPU, GPU and HDD temperatures for Command Palette Dock."
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
@@ -44,8 +44,8 @@
       <Extensions>
         <com:Extension Category="windows.comServer">
           <com:ComServer>
-            <com:ExeServer Executable="HardwareMonitorExtension.exe" Arguments="-RegisterProcessAsComServer" DisplayName="Hardware Monitor (PawnIO)">
-              <com:Class Id="3F8A2C91-6B4E-4D2A-9C17-8E5F0A7B4D63" DisplayName="Hardware Monitor (PawnIO)" />
+            <com:ExeServer Executable="HardwareMonitorExtension.exe" Arguments="-RegisterProcessAsComServer" DisplayName="HardwareTemp">
+              <com:Class Id="3F8A2C91-6B4E-4D2A-9C17-8E5F0A7B4D63" DisplayName="HardwareTemp" />
             </com:ExeServer>
           </com:ComServer>
         </com:Extension>
@@ -53,7 +53,7 @@
           <uap3:AppExtension Name="com.microsoft.commandpalette"
             Id="HardwareMonitor"
             PublicFolder="Public"
-            DisplayName="Hardware Monitor (PawnIO)"
+            DisplayName="HardwareTemp"
             Description="CPU, GPU and HDD temperatures for Command Palette Dock">
             <uap3:Properties>
               <CmdPalProvider>

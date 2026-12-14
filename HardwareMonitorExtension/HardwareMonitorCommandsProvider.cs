@@ -20,7 +20,7 @@ public partial class HardwareMonitorCommandsProvider : CommandProvider
 
     public HardwareMonitorCommandsProvider()
     {
-        DisplayName = "Hardware Monitor";
+        DisplayName = "HardwareTemp";
         Icon = IconHelpers.FromRelativePath("Assets\\StoreLogo.png");
         _hub.ConfigureVisibility(HardwareMonitorSettingsManager.VisibilityJsonPath());
         _settingsManager = new HardwareMonitorSettingsManager(_hub);

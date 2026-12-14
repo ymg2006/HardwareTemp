@@ -13,6 +13,15 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+
+# The public-facing EXE is built from setup.iss and the complete service/MSIX payload.
+if (-not $SkipInstaller) {
+    if ($Platforms.Count -ne 1 -or $Platforms[0] -ne 'x64') {
+        throw 'The Inno wrapper supports x64 only. Use -SkipInstaller for other MSIX architectures.'
+    }
+    & (Join-Path $PSScriptRoot 'build-inno-installer.ps1') -Configuration $Configuration
+    return
+}
 $env:Path = "C:\Program Files\dotnet;$env:Path"
 
 $RootDir    = $PSScriptRoot

@@ -1,71 +1,109 @@
-; Inno Setup — Command Palette extension (WinGet EXE)
-; Register the MSIX after installation so Command Palette can discover the extension.
-; build-exe.ps1 passes the architecture through /DPlatform=x64|arm64.
-#ifndef Platform
-  #define Platform "x64"
+; Inno Setup 6.3+ installer for the x64 temperature-focused fork.
+; Compile with build-inno-installer.ps1, which stages and verifies the payload.
+#ifndef AppVersion
+  #error "AppVersion must be supplied by build-inno-installer.ps1"
 #endif
-#define AppVersion "0.1.11.0"
-#define ExtensionName "HardwareMonitorExtension"
-#define DisplayName "Hardware Monitor (PawnIO)"
-#define DeveloperName "zhang-astronaut"
-#define MsixBase "HardwareMonitorExtension_" + AppVersion + "_" + Platform
+#define ExtensionName "HardwareTemp"
+#define DisplayName "HardwareTemp"
 
 [Setup]
-AppId={{3F8A2C91-6B4E-4D2A-9C17-8E5F0A7B4D63}}
+AppId={{F29D43B2-4F87-4B9D-A1F6-AE34B12D6267}
 AppName={#DisplayName}
 AppVersion={#AppVersion}
-AppPublisher={#DeveloperName}
-DefaultDirName={autopf}\{#ExtensionName}
-OutputDir=bin\Release\installer
-OutputBaseFilename={#ExtensionName}-Setup-{#AppVersion}-{#Platform}
-Compression=lzma
+AppPublisher=ymg2006
+AppPublisherURL=https://github.com/ymg2006/HardwareTemp
+AppSupportURL=https://github.com/ymg2006/HardwareTemp
+DefaultDirName={autopf}\HardwareMonitorTemperatures
+DisableDirPage=yes
+UsePreviousAppDir=no
+DisableProgramGroupPage=yes
+OutputDir=artifacts\InnoInstaller
+OutputBaseFilename={#ExtensionName}-Setup-{#AppVersion}-x64
+Compression=lzma2
 SolidCompression=yes
 MinVersion=10.0.19041
 PrivilegesRequired=admin
-#if Platform == "arm64"
-ArchitecturesAllowed=arm64
-ArchitecturesInstallIn64BitMode=arm64
-#else
-ArchitecturesAllowed=x64compatible
-ArchitecturesInstallIn64BitMode=x64compatible
-#endif
+ArchitecturesAllowed=x64os
+ArchitecturesInstallIn64BitMode=x64os
+UninstallDisplayName={#DisplayName}
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Files]
-; Signed MSIX produced by build-exe.ps1 using the self-signed certificate.
-Source: "artifacts\AppPackages\{#MsixBase}_Test\{#MsixBase}.msix"; DestDir: "{app}"; DestName: "HardwareMonitorExtension.msix"; Flags: ignoreversion
-; Public signing certificate, imported into TrustedPeople during installation.
-Source: "cert\HardwareMonitor.cer"; DestDir: "{app}"; Flags: ignoreversion
+Source: "installer\Install-InnoPayload.ps1"; Flags: dontcopy
+Source: "artifacts\InnoPayload\PawnIO_setup.exe"; Flags: dontcopy
+Source: "installer\Install-InnoPayload.ps1"; DestDir: "{app}"; Flags: ignoreversion
+Source: "artifacts\InnoPayload\HardwareMonitorExtension.msix"; DestDir: "{app}"; Flags: ignoreversion
+Source: "artifacts\InnoPayload\HardwareMonitor.cer"; DestDir: "{app}"; Flags: ignoreversion
+Source: "artifacts\InnoPayload\TemperatureService\*"; DestDir: "{app}\TemperatureService"; Flags: ignoreversion recursesubdirs createallsubdirs
 
-; Remove loose deployment files left by version 0.1.4.0 and earlier.
-[InstallDelete]
-Type: filesandordirs; Name: "{app}\AppPackages"
-Type: files; Name: "{app}\*.dll"
-Type: files; Name: "{app}\*.exe"
-Type: files; Name: "{app}\*.pdb"
-Type: files; Name: "{app}\*.json"
-Type: files; Name: "{app}\*.pri"
-Type: files; Name: "{app}\*.winmd"
-Type: files; Name: "{app}\app.manifest"
+[Code]
+function HelperArgs(const ScriptFile, ActionName: String): String;
+begin
+  Result := '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' + ScriptFile +
+    '" -Action ' + ActionName + ' -InstallRoot "' + ExpandConstant('{app}') + '"';
+end;
 
-[Run]
-; 1) Import the certificate into machine TrustedPeople; Inno Setup already runs elevated.
-Filename: "powershell.exe"; \
-  Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""Import-Certificate -FilePath '{app}\HardwareMonitor.cer' -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null"""; \
-  Flags: runhidden
+function RunHelper(const ScriptFile, ActionName, ExtraArgs: String; OriginalUser: Boolean; var ExitCode: Integer): Boolean;
+var
+  PS: String;
+begin
+  PS := ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe');
+  ExitCode := -1;
+  if OriginalUser then
+    Result := ExecAsOriginalUser(PS, HelperArgs(ScriptFile, ActionName) + ExtraArgs, '', SW_HIDE, ewWaitUntilTerminated, ExitCode)
+  else
+    Result := Exec(PS, HelperArgs(ScriptFile, ActionName) + ExtraArgs, '', SW_HIDE, ewWaitUntilTerminated, ExitCode);
+  Log('Hardware Monitor helper ' + ActionName + ' exit code: ' + IntToStr(ExitCode));
+end;
 
-; 2) Register the MSIX as the original user; Add-AppxPackage registers for the current user.
-Filename: "powershell.exe"; \
-  Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""Add-AppxPackage -Path '{app}\HardwareMonitorExtension.msix' -ForceApplicationShutdown"""; \
-  Flags: runhidden runasoriginaluser
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Code: Integer;
+begin
+  Result := '';
+  if CompareText(ExpandConstant('{app}'), ExpandConstant('{autopf}\HardwareMonitorTemperatures')) <> 0 then
+  begin
+    Result := 'The installation directory must remain in the protected Program Files location.';
+    Exit;
+  end;
+  ExtractTemporaryFile('Install-InnoPayload.ps1');
+  ExtractTemporaryFile('PawnIO_setup.exe');
+  if not RunHelper(ExpandConstant('{tmp}\Install-InnoPayload.ps1'), 'Prepare',
+      ' -PawnIOInstaller "' + ExpandConstant('{tmp}\PawnIO_setup.exe') + '"', False, Code) then
+    Result := 'Could not start the prerequisite and service checks.'
+  else if Code = 3010 then
+  begin
+    NeedsRestart := True;
+    Result := 'PawnIO requires a restart. Restart Windows and run Setup again.';
+  end
+  else if Code <> 0 then
+    Result := 'Prerequisite or conflicting installation check failed. See the Setup log and ensure other Hardware Monitor versions are removed.';
+end;
 
-[UninstallRun]
-; Remove the package for all users from the elevated uninstaller, then remove its TrustedPeople certificate.
-Filename: "powershell.exe"; \
-  Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""Get-AppxPackage -AllUsers HardwareMonitorExtension | Remove-AppxPackage -AllUsers"""; \
-  RunOnceId: "RemoveAppxPackage"; Flags: runhidden
-Filename: "powershell.exe"; \
-  Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""Get-ChildItem Cert:\LocalMachine\TrustedPeople | Where-Object Subject -eq 'CN=HardwareMonitor' | Remove-Item"""; \
-  RunOnceId: "RemoveSigningCert"; Flags: runhidden
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  Code: Integer;
+  Helper: String;
+begin
+  if CurStep = ssPostInstall then
+  begin
+    Helper := ExpandConstant('{app}\Install-InnoPayload.ps1');
+    if (not RunHelper(Helper, 'Install', '', False, Code)) or (Code <> 0) then
+      RaiseException('Temperature service installation failed. See the Setup log.');
+    if (not RunHelper(Helper, 'Register', '', True, Code)) or (Code <> 0) then
+      RaiseException('Command Palette MSIX registration failed. See the Setup log.');
+  end;
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  Code: Integer;
+begin
+  if CurUninstallStep = usUninstall then
+  begin
+    if (not RunHelper(ExpandConstant('{app}\Install-InnoPayload.ps1'), 'Remove', '', False, Code)) or (Code <> 0) then
+      RaiseException('Could not remove the owned temperature service or MSIX. See the uninstall log.');
+  end;
+end;
