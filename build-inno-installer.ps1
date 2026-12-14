@@ -21,9 +21,9 @@ if ($version.Revision -ne 0) { throw 'Use an MSIX version ending in .0.' }
 if (-not $SkipMsixBuild) {
     & (Join-Path $repo 'build-exe.ps1') -Configuration $Configuration -Platforms @('x64') -SkipInstaller
 }
-$name = "HardwareMonitorExtension_$($version)_x64"
-$msix = Join-Path $repo "artifacts/AppPackages/$($name)_Test/$name.msix"
-$cer = Join-Path $repo 'cert/HardwareMonitor.cer'
+$name = "HardwareTemp_$($version)_x64"
+$msix = Join-Path $repo "artifacts/SignedMsix/$name.msix"
+$cer = Join-Path $repo 'cert/HardwareTemp.cer'
 foreach ($file in @($msix,$cer)) {
     if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing build input: $file" }
 }
@@ -38,7 +38,7 @@ try {
     $reader = [IO.StreamReader]::new($manifestEntry.Open())
     try { [xml]$manifest = $reader.ReadToEnd() } finally { $reader.Dispose() }
     $identity = $manifest.Package.Identity
-    if ($identity.Name -ne 'HardwareMonitorExtension' -or $identity.Publisher -ne 'CN=HardwareMonitor' -or
+    if ($identity.Name -ne 'HardwareTemp' -or $identity.Publisher -ne 'CN=HardwareTemp' -or
         $identity.ProcessorArchitecture -ne 'x64' -or $identity.Version -ne $version.ToString()) { throw 'Unexpected MSIX identity, version or architecture.' }
     $stream = $signatureEntry.Open()
     $memory = [IO.MemoryStream]::new()
@@ -56,8 +56,8 @@ try {
 $payload = Join-Path $repo 'artifacts/InnoPayload'
 if (Test-Path -LiteralPath $payload) { Remove-Item -LiteralPath $payload -Recurse -Force }
 New-Item -ItemType Directory -Path $payload -Force | Out-Null
-Copy-Item -LiteralPath $msix -Destination (Join-Path $payload 'HardwareMonitorExtension.msix')
-Copy-Item -LiteralPath $cer -Destination (Join-Path $payload 'HardwareMonitor.cer')
+Copy-Item -LiteralPath $msix -Destination (Join-Path $payload 'HardwareTemp.msix')
+Copy-Item -LiteralPath $cer -Destination (Join-Path $payload 'HardwareTemp.cer')
 $pawnIO = Join-Path $payload 'PawnIO_setup.exe'
 Invoke-WebRequest -Uri 'https://github.com/namazso/PawnIO.Setup/releases/download/2.2.0/PawnIO_setup.exe' -OutFile $pawnIO
 if ((Get-FileHash -LiteralPath $pawnIO -Algorithm SHA256).Hash -ne '1F519A22E47187F70A1379A48CA604981C4FCF694F4E65B734AAA74A9FBA3032') { throw 'PawnIO prerequisite hash mismatch.' }
