@@ -34,8 +34,8 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Source: "installer\Install-InnoPayload.ps1"; Flags: dontcopy
 Source: "artifacts\InnoPayload\PawnIO_setup.exe"; Flags: dontcopy
 Source: "installer\Install-InnoPayload.ps1"; DestDir: "{app}"; Flags: ignoreversion
-Source: "artifacts\InnoPayload\HardwareMonitorExtension.msix"; DestDir: "{app}"; Flags: ignoreversion
-Source: "artifacts\InnoPayload\HardwareMonitor.cer"; DestDir: "{app}"; Flags: ignoreversion
+Source: "artifacts\InnoPayload\HardwareTemp.msix"; DestDir: "{app}"; Flags: ignoreversion
+Source: "artifacts\InnoPayload\HardwareTemp.cer"; DestDir: "{app}"; Flags: ignoreversion
 Source: "artifacts\InnoPayload\TemperatureService\*"; DestDir: "{app}\TemperatureService"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Code]
