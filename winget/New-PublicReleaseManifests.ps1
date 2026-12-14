@@ -17,11 +17,10 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $repo = 'https://github.com/ymg2006/HardwareMonitorCmdPal'
 $id = 'ymg2006.HardwareMonitorCmdPal'
-$shortVersion = $Version.Substring(0, $Version.Length - 2)
-$expectedFile = "HardwareMonitorExtension-Setup-$shortVersion-x64.exe"
+$expectedFile = "HardwareMonitorExtension-Setup-$Version-x64.exe"
 $installer = Get-Item -LiteralPath $InstallerPath
 if ($installer.PSIsContainer -or $installer.Name -cne $expectedFile) {
-    throw "Expected the x64 Advanced Installer asset named $expectedFile."
+    throw "Expected the x64 Inno Setup asset named $expectedFile."
 }
 $project = Join-Path $root 'HardwareMonitorExtension/HardwareMonitorExtension.csproj'
 $projectText = Get-Content -LiteralPath $project -Raw
@@ -61,10 +60,10 @@ $installerManifest = @"
 PackageIdentifier: $id
 PackageVersion: $Version
 InstallerLocale: en-US
-InstallerType: exe
+InstallerType: inno
 InstallerSwitches:
-  Silent: /exenoui /qn /norestart
-  SilentWithProgress: /exenoui /qb /norestart
+  Silent: /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+  SilentWithProgress: /SILENT /SUPPRESSMSGBOXES /NORESTART
 Scope: machine
 InstallModes:
 - interactive
@@ -129,11 +128,10 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $repo = 'https://github.com/ymg2006/HardwareMonitorCmdPal'
 $id = 'ymg2006.HardwareMonitorCmdPal'
-$shortVersion = $Version.Substring(0, $Version.Length - 2)
-$expectedFile = "HardwareMonitorExtension-Setup-$shortVersion-x64.exe"
+$expectedFile = "HardwareMonitorExtension-Setup-$Version-x64.exe"
 $installer = Get-Item -LiteralPath $InstallerPath
 if ($installer.PSIsContainer -or $installer.Name -cne $expectedFile) {
-    throw "Expected the x64 Advanced Installer asset named $expectedFile."
+    throw "Expected the x64 Inno Setup asset named $expectedFile."
 }
 $project = Join-Path $root 'HardwareMonitorExtension/HardwareMonitorExtension.csproj'
 $projectText = Get-Content -LiteralPath $project -Raw
