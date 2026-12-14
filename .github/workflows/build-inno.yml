@@ -2,7 +2,7 @@ name: Build Inno Setup test installer
 
 on:
   push:
-    branches: [prepare-public-release]
+    branches: [main, prepare-public-release]
     paths:
       - '**.ps1'
       - '**.iss'
