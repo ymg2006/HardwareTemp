@@ -68,7 +68,7 @@ $serviceDir = Join-Path $payload 'TemperatureService'
 if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath (Join-Path $serviceDir 'HardwareMonitor.TemperatureService.exe'))) { throw 'Temperature service publish failed.' }
 & $InnoSetupPath "/DAppVersion=$version" (Join-Path $repo 'setup.iss')
 if ($LASTEXITCODE -ne 0) { throw 'Inno Setup compilation failed.' }
-$setup = Join-Path $repo "artifacts/InnoInstaller/HardwareMonitorExtension-Setup-$version-x64.exe"
+$setup = Join-Path $repo "artifacts/InnoInstaller/HardwareTemp-Setup-$version-x64.exe"
 if (-not (Test-Path -LiteralPath $setup -PathType Leaf)) { throw "Setup output not found: $setup" }
 Write-Host "Installer: $setup"
 Get-FileHash -LiteralPath $setup -Algorithm SHA256
