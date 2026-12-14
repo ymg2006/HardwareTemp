@@ -65,7 +65,7 @@ $signature = Get-AuthenticodeSignature -LiteralPath $pawnIO
 if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'CN=namazso\.eu(?:,|$)') { throw 'PawnIO prerequisite signature verification failed.' }
 $serviceDir = Join-Path $payload 'TemperatureService'
 & dotnet publish (Join-Path $repo 'TemperatureService/TemperatureService.csproj') -c $Configuration -r win-x64 --self-contained true -p:Platform=x64 -warnaserror -o $serviceDir
-if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath (Join-Path $serviceDir 'HardwareMonitor.TemperatureService.exe'))) { throw 'Temperature service publish failed.' }
+if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath (Join-Path $serviceDir 'HardwareTemp.TemperatureService.exe'))) { throw 'Temperature service publish failed.' }
 & $InnoSetupPath "/DAppVersion=$version" (Join-Path $repo 'setup.iss')
 if ($LASTEXITCODE -ne 0) { throw 'Inno Setup compilation failed.' }
 $setup = Join-Path $repo "artifacts/InnoInstaller/HardwareTemp-Setup-$version-x64.exe"
