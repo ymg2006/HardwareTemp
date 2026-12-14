@@ -3,16 +3,16 @@
 #ifndef AppVersion
   #error "AppVersion must be supplied by build-inno-installer.ps1"
 #endif
-#define ExtensionName "HardwareMonitorExtension"
-#define DisplayName "Hardware Monitor Temperatures (ymg2006)"
+#define ExtensionName "HardwareTemp"
+#define DisplayName "HardwareTemp"
 
 [Setup]
 AppId={{F29D43B2-4F87-4B9D-A1F6-AE34B12D6267}
 AppName={#DisplayName}
 AppVersion={#AppVersion}
 AppPublisher=ymg2006
-AppPublisherURL=https://github.com/ymg2006/HardwareMonitorCmdPal
-AppSupportURL=https://github.com/ymg2006/HardwareMonitorCmdPal
+AppPublisherURL=https://github.com/ymg2006/HardwareTemp
+AppSupportURL=https://github.com/ymg2006/HardwareTemp
 DefaultDirName={autopf}\HardwareMonitorTemperatures
 DisableDirPage=yes
 UsePreviousAppDir=no
