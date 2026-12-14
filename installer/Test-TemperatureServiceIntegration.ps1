@@ -6,18 +6,18 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 trap { $_ | Out-String | Set-Content -LiteralPath ($ReadyFile + '.error.txt'); break }
-$serviceName = 'HardwareMonitorTemperatures'
+$serviceName = 'HardwareTempTemperatures'
 if (Get-Service -Name $serviceName -ErrorAction SilentlyContinue) {
     throw 'An installed temperature service already exists; this isolated test will not modify it.'
 }
 if ((Get-Service PawnIO).Status -ne 'Running') { throw 'The PawnIO driver must already be running.' }
-$testParent = Join-Path $env:ProgramFiles 'HardwareMonitor'
+$testParent = Join-Path $env:ProgramFiles 'HardwareTempIntegration'
 $testDirectory = Join-Path $testParent ('Verification-' + [guid]::NewGuid().ToString('N'))
 $createdService = $false
 try {
     New-Item -ItemType Directory -Path $testDirectory | Out-Null
     Copy-Item -Path (Join-Path $PublishDirectory '*') -Destination $testDirectory -Recurse
-    $executable = Join-Path $testDirectory 'HardwareMonitor.TemperatureService.exe'
+    $executable = Join-Path $testDirectory 'HardwareTemp.TemperatureService.exe'
     & $executable --diagnose | Set-Content -LiteralPath ($ReadyFile + '.diagnostics.json') -Encoding UTF8
     New-Service -Name $serviceName -BinaryPathName ('"' + $executable + '"') -StartupType Manual -DependsOn PawnIO | Out-Null
     $createdService = $true
