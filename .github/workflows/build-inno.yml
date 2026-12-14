@@ -1,0 +1,44 @@
+name: Build Inno Setup test installer
+
+on:
+  push:
+    branches: [prepare-public-release]
+    paths:
+      - '**.ps1'
+      - '**.iss'
+      - 'HardwareMonitorExtension/**'
+      - 'TemperatureService/**'
+      - '.github/workflows/build-inno.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+      - name: Locate Inno Setup
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ($env:ProgramFiles + ' (x86)') 'Inno Setup 6/ISCC.exe'
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'Inno Setup installation failed' }
+          }
+      - name: Build unsigned test installer
+        shell: pwsh
+        run: ./build-inno-installer.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-inno-test-build
+          path: artifacts/InnoInstaller/*.exe
+          if-no-files-found: error
+          retention-days: 7
