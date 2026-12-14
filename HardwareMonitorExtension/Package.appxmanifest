@@ -44,8 +44,8 @@
       <Extensions>
         <com:Extension Category="windows.comServer">
           <com:ComServer>
-            <com:ExeServer Executable="HardwareMonitorExtension.exe" Arguments="-RegisterProcessAsComServer" DisplayName="HardwareTemp">
-              <com:Class Id="3F8A2C91-6B4E-4D2A-9C17-8E5F0A7B4D63" DisplayName="HardwareTemp" />
+            <com:ExeServer Executable="HardwareTemp.exe" Arguments="-RegisterProcessAsComServer" DisplayName="HardwareTemp">
+              <com:Class Id="86D4A201-7E97-4D41-A4F5-60DBAC8E82C3" DisplayName="HardwareTemp" />
             </com:ExeServer>
           </com:ComServer>
         </com:Extension>
@@ -58,7 +58,7 @@
             <uap3:Properties>
               <CmdPalProvider>
                 <Activation>
-                  <CreateInstance ClassId="3F8A2C91-6B4E-4D2A-9C17-8E5F0A7B4D63" />
+                  <CreateInstance ClassId="86D4A201-7E97-4D41-A4F5-60DBAC8E82C3" />
                 </Activation>
                 <SupportedInterfaces>
                   <Commands />
