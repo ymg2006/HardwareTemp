@@ -1,4 +1,8 @@
-# Hardware temperatures for PowerToys Command Palette
+# HardwareTemp
+
+![HardwareTemp — CPU, GPU and storage temperatures in the PowerToys Command Palette Dock](hardwaretemp-dock.webp)
+
+HardwareTemp is a temperature-focused fork of HardwareMonitorCmdPal for PowerToys Command Palette.
 
 Show **CPU, GPU and HDD temperatures together in one native Command Palette Dock widget**. HDD includes supported hard drives, SATA SSDs, NVMe drives and RAID volumes.
 
