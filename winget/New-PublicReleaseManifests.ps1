@@ -15,9 +15,9 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$repo = 'https://github.com/ymg2006/HardwareMonitorCmdPal'
-$id = 'ymg2006.HardwareMonitorCmdPal'
-$expectedFile = "HardwareMonitorExtension-Setup-$Version-x64.exe"
+$repo = 'https://github.com/ymg2006/HardwareTemp'
+$id = 'ymg2006.HardwareTemp'
+$expectedFile = "HardwareTemp-Setup-$Version-x64.exe"
 $installer = Get-Item -LiteralPath $InstallerPath
 if ($installer.PSIsContainer -or $installer.Name -cne $expectedFile) {
     throw "Expected the x64 Inno Setup asset named $expectedFile."
@@ -45,7 +45,7 @@ if ($VerifyPublishedAsset) {
     }
 }
 
-$out = Join-Path $root "artifacts/winget/manifests/y/ymg2006/HardwareMonitorCmdPal/$Version"
+$out = Join-Path $root "artifacts/winget/manifests/y/ymg2006/HardwareTemp/$Version"
 New-Item -ItemType Directory -Path $out -Force | Out-Null
 $versionManifest = @"
 # yaml-language-server: `$schema=https://aka.ms/winget-manifest.version.1.6.0.schema.json
@@ -84,12 +84,12 @@ PackageVersion: $Version
 PackageLocale: en-US
 Publisher: ymg2006
 PublisherUrl: https://github.com/ymg2006
-PackageName: Hardware Monitor Temperatures (ymg2006)
+PackageName: HardwareTemp
 PackageUrl: $repo
 License: $License
 ShortDescription: Live CPU, GPU and storage temperatures in the PowerToys Command Palette Dock.
 Description: A temperature-focused fork of HardwareMonitorCmdPal by zhang-astronaut. The extension supports live graphs, selectable sensors and a combined native Dock widget. A local read-only temperature service and PawnIO provide hardware readings.
-Moniker: cmdpal-hardware-temperatures
+Moniker: hardwaretemp
 Tags:
 - windows-commandpalette-extension
 - powertoys
