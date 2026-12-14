@@ -10,7 +10,7 @@ On Windows, install PowerShell 7.4+, .NET 11 SDK, Windows SDK 10.0.26100 tooling
 .\build-inno-installer.ps1
 ```
 
-The default `build-exe.ps1` also delegates to this script. `-SkipInstaller` retains the MSIX-only build path. The current version is sourced from the extension project rather than hardcoded into the setup script. The installer is written to `artifacts/InnoInstaller/HardwareMonitorExtension-Setup-<version>-x64.exe`.
+The default `build-exe.ps1` also delegates to this script. `-SkipInstaller` retains the MSIX-only build path. The current version is sourced from the extension project rather than hardcoded into the setup script. The installer is written to `artifacts/InnoInstaller/HardwareTemp-Setup-<version>-x64.exe`.
 
 GitHub Actions also builds a test artifact on a Windows runner. This is not a production release. The MSIX development certificate is not a production signing identity. Do not distribute private keys or PFX files. Obtain a suitable production signing identity and update the package publisher and signing inputs together before public distribution. Sign and verify the EXE, including a trusted timestamp. Review certificate registration and the bundled PawnIO prerequisite redistribution terms and confirm the project license and third-party notices.
 
@@ -23,10 +23,10 @@ Verify the actual signed package inside a clean Windows x64 VM and on physical h
 3. Generate and validate the WinGet package manifests after confirming the license identifier. Example for the current version (replace the license placeholder with the verified identifier):
 
 ```powershell
-.\winget\New-PublicReleaseManifests.ps1 -Version 0.1.16.0 -License VERIFIED_LICENSE -InstallerPath .\artifacts\InnoInstaller\HardwareMonitorExtension-Setup-0.1.16.0-x64.exe -VerifyPublishedAsset
+.\winget\New-PublicReleaseManifests.ps1 -Version 0.1.16.0 -License VERIFIED_LICENSE -InstallerPath .\artifacts\InnoInstaller\HardwareTemp-Setup-0.1.16.0-x64.exe -VerifyPublishedAsset
 ```
 
-Use the generated package `ymg2006.HardwareMonitorCmdPal`; the existing upstream manifests are not submissions for this release. Submit the generated files via a pull request to [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) and wait for acceptance. The generator refuses an invalid Authenticode signature and verifies the SHA-256 against the actual public asset.
+Use the generated package `ymg2006.HardwareTemp`; the existing upstream manifests are not submissions for this release. Submit the generated files via a pull request to [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) and wait for acceptance. The generator refuses an invalid Authenticode signature and verifies the SHA-256 against the actual public asset.
 
 ## PowerToys Command Palette Gallery
 
