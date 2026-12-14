@@ -40,7 +40,7 @@ To build on Windows with PowerShell 7.4+, .NET 11, Windows SDK 10.0.26100 and In
 
 Output: `artifacts/InnoInstaller/HardwareTemp-Setup-0.1.16.0-x64.exe`.
 
-The installer stages the extension, read-only temperature service and official PawnIO prerequisite when required. PowerToys stays unelevated. The MSIX identity is `HardwareTemp` with publisher `CN=HardwareTemp`. This is a new Windows package identity: uninstall the earlier preview or upstream installation (`HardwareMonitorExtension`) before installing the new version. The temperature service retains its existing internal service name. Installing just the MSIX does not install the service or driver. After installation, reload Command Palette if needed, remove old temperature bands and add **Temperatures** once through native Dock customization. See [public release instructions](docs/public-release.md) for signing, licensing, testing and WinGet/Gallery submission.
+The installer stages the extension, read-only temperature service and official PawnIO prerequisite when required. PowerToys stays unelevated. The MSIX identity is `HardwareTemp` with publisher `CN=HardwareTemp`. This is a new Windows package identity: uninstall the earlier preview or upstream installation (`HardwareMonitorExtension`) before installing the new version. The installed service is `HardwareTempTemperatures` and the installer uses `%ProgramFiles%\HardwareTemp`. The new package and service do not migrate old settings automatically. Installing just the MSIX does not install the service or driver. After installation, reload Command Palette if needed, remove old temperature bands and add **Temperatures** once through native Dock customization. See [public release instructions](docs/public-release.md) for signing, licensing, testing and WinGet/Gallery submission.
 
 ## Requirements and sampling
 
@@ -56,11 +56,11 @@ The service starts at most one sampling operation per second when requested and 
 If every temperature is unavailable, check the installed service first:
 
 ```powershell
-Get-Service PawnIO, HardwareMonitorTemperatures
-& "$env:ProgramFiles/HardwareMonitorTemperatures/TemperatureService/HardwareMonitor.TemperatureService.exe" --pipe-diagnose
+Get-Service PawnIO, HardwareTempTemperatures
+& "$env:ProgramFiles/HardwareTemp/TemperatureService/HardwareTemp.TemperatureService.exe" --pipe-diagnose
 ```
 
-The unelevated probe reports connection errors, response latency and the normalized sensor catalog. PawnIO running by itself is insufficient: `HardwareMonitorTemperatures` must also be installed and running. Install the complete setup if it is missing. For backend investigation, run the same executable with `--diagnose` from an elevated terminal to report PawnIO/library versions and direct hardware measurements; routine widget use requires no elevation.
+The unelevated probe reports connection errors, response latency and the normalized sensor catalog. PawnIO running by itself is insufficient: `HardwareTempTemperatures` must also be installed and running. Install the complete setup if it is missing. For backend investigation, run the same executable with `--diagnose` from an elevated terminal to report PawnIO/library versions and direct hardware measurements; routine widget use requires no elevation.
 
 ## Build and verify
 
