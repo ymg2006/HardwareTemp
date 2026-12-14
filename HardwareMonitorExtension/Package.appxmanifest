@@ -9,13 +9,13 @@
   IgnorableNamespaces="uap uap3 rescap">
 
   <Identity
-    Name="HardwareMonitorExtension"
-    Publisher="CN=HardwareMonitor"
+    Name="HardwareTemp"
+    Publisher="CN=HardwareTemp"
     Version="0.1.16.0" />
 
   <Properties>
     <DisplayName>HardwareTemp</DisplayName>
-    <PublisherDisplayName>ymg2006</PublisherDisplayName>
+    <PublisherDisplayName>HardwareTemp</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
 
@@ -51,7 +51,7 @@
         </com:Extension>
         <uap3:Extension Category="windows.appExtension">
           <uap3:AppExtension Name="com.microsoft.commandpalette"
-            Id="HardwareMonitor"
+            Id="HardwareTemp"
             PublicFolder="Public"
             DisplayName="HardwareTemp"
             Description="CPU, GPU and HDD temperatures for Command Palette Dock">
