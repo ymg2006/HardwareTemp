@@ -2,6 +2,8 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <RootNamespace>HardwareMonitorExtension</RootNamespace>
+    <AssemblyName>HardwareTemp</AssemblyName>
+    <Product>HardwareTemp</Product>
     <ApplicationManifest>app.manifest</ApplicationManifest>
 
     <WindowsSdkPackageVersion>10.0.26100.68-preview</WindowsSdkPackageVersion>
@@ -97,9 +99,3 @@
     <None Remove="Assets\index.html;Assets\app.js;Assets\styles.css;Assets\live-data.js" />
   </ItemGroup>
 </Project>
-
-
-
-
-
-
