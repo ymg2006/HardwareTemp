@@ -8,7 +8,7 @@ namespace HardwareMonitorExtension;
 /// <summary>
 /// Extension entry point. Its CLSID must match all three ClassId/CreateInstance registrations in Package.appxmanifest.
 /// </summary>
-[Guid("3F8A2C91-6B4E-4D2A-9C17-8E5F0A7B4D63")]
+[Guid("86D4A201-7E97-4D41-A4F5-60DBAC8E82C3")]
 public sealed partial class HardwareMonitorExtension : IExtension, IDisposable
 {
     private readonly ManualResetEvent _extensionDisposedEvent;
