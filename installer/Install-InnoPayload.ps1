@@ -6,15 +6,15 @@ param(
     [string]$PawnIOInstaller
 )
 $ErrorActionPreference = 'Stop'
-$expectedRoot = Join-Path $env:ProgramFiles 'HardwareMonitorTemperatures'
+$expectedRoot = Join-Path $env:ProgramFiles 'HardwareTemp'
 if ([IO.Path]::GetFullPath($InstallRoot).TrimEnd('\') -ne $expectedRoot) { throw 'Installation requires the fixed, protected Program Files directory.' }
-$serviceName = 'HardwareMonitorTemperatures'
-$serviceExe = Join-Path $expectedRoot 'TemperatureService\HardwareMonitor.TemperatureService.exe'
+$serviceName = 'HardwareTempTemperatures'
+$serviceExe = Join-Path $expectedRoot 'TemperatureService\HardwareTemp.TemperatureService.exe'
 $packageName = 'HardwareTemp'
 $publisher = 'CN=HardwareTemp'
 $msix = Join-Path $expectedRoot 'HardwareTemp.msix'
 $cert = Join-Path $expectedRoot 'HardwareTemp.cer'
-$uninstallKey = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{F29D43B2-4F87-4B9D-A1F6-AE34B12D6267}_is1'
+$uninstallKey = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{25E8AA87-9E86-4135-A7D6-F6AF8FF2D24F}_is1'
 
 function Get-OwnedService {
     $existing = Get-CimInstance Win32_Service -Filter "Name='$serviceName'"
@@ -57,6 +57,9 @@ try {
             # The previous preview/upstream package has another MSIX identity. Never remove other users' packages automatically.
             if (Get-AppxPackage -AllUsers -Name 'HardwareMonitorExtension' | Where-Object Publisher -eq 'CN=HardwareMonitor') {
                 throw 'Remove the old HardwareMonitorExtension MSIX before installing HardwareTemp. The identity has changed.'
+            }
+            if ((Get-Service -Name 'HardwareMonitorTemperatures' -ErrorAction SilentlyContinue) -or (Test-Path -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{F29D43B2-4F87-4B9D-A1F6-AE34B12D6267}_is1')) {
+                throw 'Uninstall the earlier Hardware Monitor / HardwareTemp preview installer before installing the renamed service.'
             }
             $ownInstall = Test-Path -LiteralPath $uninstallKey
             if (-not $ownInstall -and (Get-AppxPackage -AllUsers -Name $packageName)) {
