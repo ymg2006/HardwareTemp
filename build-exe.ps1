@@ -1,7 +1,7 @@
 # Build signed MSIX + out-of-box EXE installer for the CmdPal extension.
 #
 # Build steps:
-#     1. Ensure cert/HardwareMonitor.pfx and .cer match the manifest publisher CN=HardwareMonitor.
+#     1. Ensure cert/HardwareTemp.pfx and .cer match the manifest publisher CN=HardwareTemp.
 #     2. Build signed MSIX packages under AppPackages/<Name>_<Version>_<Platform>/.
 #     3. Compile the Inno Setup installer, which imports the certificate and runs Add-AppxPackage.
 #
@@ -30,7 +30,7 @@ $ProjectFile = Join-Path $ProjectDir "HardwareMonitorExtension.csproj"
 $CertDir    = Join-Path $RootDir "cert"
 # Keep packages under the repository artifacts directory to avoid recursively packaging them into the MSIX.
 $PackagesDir = Join-Path $RootDir "artifacts\AppPackages"
-$CertSubject = "CN=HardwareMonitor"   # Must exactly match the Publisher in Package.appxmanifest.
+$CertSubject = "CN=HardwareTemp"   # Must exactly match the Publisher in Package.appxmanifest.
 $PfxPassword = "HardwareMonitor"
 
 $Inno = @(
@@ -41,8 +41,8 @@ $Inno = @(
 if (-not $SkipInstaller -and -not $Inno) { throw 'Inno Setup 6 not found' }
 
 # ---------- 1. Reuse the signing certificate so updates do not need a new certificate import ----------
-$pfx = Join-Path $CertDir "HardwareMonitor.pfx"
-$cer = Join-Path $CertDir "HardwareMonitor.cer"
+$pfx = Join-Path $CertDir "HardwareTemp.pfx"
+$cer = Join-Path $CertDir "HardwareTemp.cer"
 if (-not (Test-Path $pfx)) {
     New-Item -ItemType Directory -Force $CertDir | Out-Null
     $cert = Get-ChildItem Cert:\CurrentUser\My |
@@ -52,7 +52,7 @@ if (-not (Test-Path $pfx)) {
             -Subject $CertSubject `
             -KeyAlgorithm RSA -KeyLength 2048 `
             -KeyUsage DigitalSignature `
-            -FriendlyName "HardwareMonitor CmdPal signing" `
+            -FriendlyName "HardwareTemp CmdPal signing" `
             -CertStoreLocation "Cert:\CurrentUser\My" `
             -TextExtension @(
                 "2.5.29.37={text}1.3.6.1.5.5.7.3.3,1.3.6.1.4.1.311.10.3.13",  # Code Signing + Lifetime Signing
@@ -107,14 +107,19 @@ foreach ($Platform in $Platforms) {
     if ($LASTEXITCODE -ne 0) { throw "build failed for $Platform" }
 
     $msix = Get-ChildItem $PackagesDir -Recurse -Filter "*.msix" |
-        Where-Object { $_.Name -eq "HardwareMonitorExtension_${version}_$Platform.msix" } |
-        Select-Object -First 1
+        Where-Object { $_.Name -in @("HardwareMonitorExtension_${version}_$Platform.msix", "HardwareTemp_${version}_$Platform.msix") } |
+        Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
     if (-not $msix) { throw "msix not found for $Platform ($version)" }
     # The manifest-generation task cannot read password-protected PFX files. Sign the completed
     # package directly with the SDK tool, which supports the PFX password without importing trust.
     & $signtool sign /fd SHA256 /f $pfx /p $PfxPassword $msix.FullName
     if ($LASTEXITCODE -ne 0) { throw "MSIX signing failed for $Platform" }
     Copy-Item -LiteralPath $cer -Destination (Join-Path $msix.DirectoryName ($msix.BaseName + ".cer")) -Force
+    # Produce a stable filename independent of the MSBuild project name.
+    $signedDir = Join-Path $RootDir 'artifacts/SignedMsix'
+    New-Item -ItemType Directory -Path $signedDir -Force | Out-Null
+    $signedPath = Join-Path $signedDir "HardwareTemp_${version}_$Platform.msix"
+    Copy-Item -LiteralPath $msix.FullName -Destination $signedPath -Force
     Write-Host "MSIX: $($msix.FullName) ($([math]::Round($msix.Length/1MB,1)) MB)"
 
     if ($SkipInstaller) { continue }
