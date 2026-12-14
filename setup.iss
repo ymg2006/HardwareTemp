@@ -7,13 +7,13 @@
 #define DisplayName "HardwareTemp"
 
 [Setup]
-AppId={{F29D43B2-4F87-4B9D-A1F6-AE34B12D6267}
+AppId={{25E8AA87-9E86-4135-A7D6-F6AF8FF2D24F}
 AppName={#DisplayName}
 AppVersion={#AppVersion}
 AppPublisher=ymg2006
 AppPublisherURL=https://github.com/ymg2006/HardwareTemp
 AppSupportURL=https://github.com/ymg2006/HardwareTemp
-DefaultDirName={autopf}\HardwareMonitorTemperatures
+DefaultDirName={autopf}\HardwareTemp
 DisableDirPage=yes
 UsePreviousAppDir=no
 DisableProgramGroupPage=yes
@@ -63,7 +63,7 @@ var
   Code: Integer;
 begin
   Result := '';
-  if CompareText(ExpandConstant('{app}'), ExpandConstant('{autopf}\HardwareMonitorTemperatures')) <> 0 then
+  if CompareText(ExpandConstant('{app}'), ExpandConstant('{autopf}\HardwareTemp')) <> 0 then
   begin
     Result := 'The installation directory must remain in the protected Program Files location.';
     Exit;
