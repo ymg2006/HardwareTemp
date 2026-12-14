@@ -30,7 +30,7 @@ The former dashboard, persistent history, alerts, full-metric visibility editor,
 
 ## Install
 
-HardwareTemp uses Inno Setup for its x64 installer. The [GitHub preview release](https://github.com/ymg2006/HardwareTemp/releases/tag/v0.1.16.0-preview) links to the Windows CI build. Preview installers are not production-signed; use a test environment and review the release notes before installing.
+HardwareTemp uses Inno Setup for its x64 installer. See [GitHub releases](https://github.com/ymg2006/HardwareTemp/releases) for available builds. Review the release notes and signing status before installing.
 
 To build on Windows with PowerShell 7.4+, .NET 11, Windows SDK 10.0.26100 and Inno Setup 6.3+:
 
@@ -40,7 +40,7 @@ To build on Windows with PowerShell 7.4+, .NET 11, Windows SDK 10.0.26100 and In
 
 Output: `artifacts/InnoInstaller/HardwareTemp-Setup-0.1.16.0-x64.exe`.
 
-The installer stages the extension, read-only temperature service and official PawnIO prerequisite when required. PowerToys stays unelevated. The existing MSIX identity is preserved for compatibility; remove conflicting installations first. Installing just the MSIX does not install the service or driver. After installation, reload Command Palette if needed, remove old temperature bands and add **Temperatures** once through native Dock customization. See [public release instructions](docs/public-release.md) for signing, licensing, testing and WinGet/Gallery submission.
+The installer stages the extension, read-only temperature service and official PawnIO prerequisite when required. PowerToys stays unelevated. The MSIX identity is `HardwareTemp` with publisher `CN=HardwareTemp`. This is a new Windows package identity: uninstall the earlier preview or upstream installation (`HardwareMonitorExtension`) before installing the new version. The temperature service retains its existing internal service name. Installing just the MSIX does not install the service or driver. After installation, reload Command Palette if needed, remove old temperature bands and add **Temperatures** once through native Dock customization. See [public release instructions](docs/public-release.md) for signing, licensing, testing and WinGet/Gallery submission.
 
 ## Requirements and sampling
 
