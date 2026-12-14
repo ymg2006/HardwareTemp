@@ -20,9 +20,9 @@ public partial class HardwareMonitorCommandsProvider : CommandProvider
 
     public HardwareMonitorCommandsProvider()
     {
-        DisplayName = "Temperatures";
+        DisplayName = "HardwareTemp";
         Icon = TemperatureIcons.CPU;
-        _hub.ConfigurePreferences(Path.Combine(Utilities.BaseSettingsPath("HardwareMonitorExtension"), "temperature-preferences.json"));
+        _hub.ConfigurePreferences(Path.Combine(Utilities.BaseSettingsPath("HardwareTemp"), "temperature-preferences.json"));
         _settings = new TemperatureSettings(_hub);
         Settings = _settings.Settings;
         _page = new SensorsListPage(_hub);
