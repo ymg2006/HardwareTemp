@@ -30,21 +30,23 @@ The former dashboard, persistent history, alerts, full-metric visibility editor,
 
 ## Install
 
-Build or run the Advanced Installer setup, then reload the extension in Command Palette if needed. Remove any old separate temperature bands and add **Temperatures** once through PowerToys' native Dock customization.
+HardwareTemp uses Inno Setup for its x64 installer. The [GitHub preview release](https://github.com/ymg2006/HardwareTemp/releases/tag/v0.1.16.0-preview) links to the Windows CI build. Preview installers are not production-signed; use a test environment and review the release notes before installing.
+
+To build on Windows with PowerShell 7.4+, .NET 11, Windows SDK 10.0.26100 and Inno Setup 6.3+:
 
 ```powershell
-./build-advanced-installer.ps1
+./build-inno-installer.ps1
 ```
 
-Output: `artifacts/AdvancedInstaller/HardwareMonitorExtension-Setup-0.1.16-x64.exe`.
+Output: `artifacts/InnoInstaller/HardwareTemp-Setup-0.1.16.0-x64.exe`.
 
-The installer requires no Inno Setup. It installs the extension, a read-only temperature service and the official PawnIO driver when a compatible installation is missing. PowerToys stays unelevated. Version 0.1.16.0 preserves the MSIX identity, publisher and MSI upgrade code. Installing the MSIX alone does not install the service or driver. See [Advanced Installer packaging](docs/advanced-installer.md).
+The installer stages the extension, read-only temperature service and official PawnIO prerequisite when required. PowerToys stays unelevated. The existing MSIX identity is preserved for compatibility; remove conflicting installations first. Installing just the MSIX does not install the service or driver. After installation, reload Command Palette if needed, remove old temperature bands and add **Temperatures** once through native Dock customization. See [public release instructions](docs/public-release.md) for signing, licensing, testing and WinGet/Gallery submission.
 
 ## Requirements and sampling
 
 - Windows 10 version 2004 or newer, with PowerToys Command Palette and Dock support.
 - .NET 11 SDK and Windows SDK 10.0.26100 for development; the installer includes the runtime.
-- Advanced Installer for building the setup EXE.
+- Inno Setup 6.3+ for building the x64 setup EXE.
 - PawnIO 2.0 or newer for supported CPU access. Setup bundles the signed official 2.2.0 installer and preserves compatible existing installations.
 
 All hardware access lives in one LocalSystem service. It uses LibreHardwareMonitor 0.9.6 with PawnIO for CPU access and normal vendor APIs for GPUs. Read-only Windows storage reliability, temperature-property and NVMe SMART queries fill missing drive data. The extension contains no hardware-monitoring library and only reads fresh snapshots through a local named pipe. It shares those values between the list and the combined Dock widget.
@@ -55,7 +57,7 @@ If every temperature is unavailable, check the installed service first:
 
 ```powershell
 Get-Service PawnIO, HardwareMonitorTemperatures
-& "$env:ProgramFiles/HardwareMonitor/TemperatureService/HardwareMonitor.TemperatureService.exe" --pipe-diagnose
+& "$env:ProgramFiles/HardwareMonitorTemperatures/TemperatureService/HardwareMonitor.TemperatureService.exe" --pipe-diagnose
 ```
 
 The unelevated probe reports connection errors, response latency and the normalized sensor catalog. PawnIO running by itself is insufficient: `HardwareMonitorTemperatures` must also be installed and running. Install the complete setup if it is missing. For backend investigation, run the same executable with `--diagnose` from an elevated terminal to report PawnIO/library versions and direct hardware measurements; routine widget use requires no elevation.
