@@ -16,7 +16,7 @@ try {
     $service = Get-Content -LiteralPath $ready -Raw | ConvertFrom-Json
     if ($service.StartName -ne 'LocalSystem' -or $service.State -ne 'Running') { throw 'Expected a running LocalSystem collector.' }
     $service | ConvertTo-Json | Set-Content (Join-Path $repo 'artifacts/pawnio-system-service.json')
-    $probe = Join-Path $payload 'HardwareMonitor.TemperatureService.exe'
+    $probe = Join-Path $payload 'HardwareTemp.TemperatureService.exe'
     $samples = @()
     # SCM reports Running before asynchronous backend initialization finishes. Allow a bounded warm-up.
     $deadline = [DateTime]::UtcNow.AddSeconds(25)
@@ -43,5 +43,5 @@ finally {
     if (Test-Path -LiteralPath ($ready + '.error.txt')) { Write-Host (Get-Content -LiteralPath ($ready + '.error.txt') -Raw) }
 }
 if ($process.ExitCode -ne 0) { throw "SYSTEM integration test exited $($process.ExitCode)." }
-if (Get-Service HardwareMonitorTemperatures -ErrorAction SilentlyContinue) { throw 'Isolated test service was not removed.' }
+if (Get-Service HardwareTempTemperatures -ErrorAction SilentlyContinue) { throw 'Isolated test service was not removed.' }
 Write-Host 'SYSTEM service startup, real temperature reads, shutdown and cleanup passed.'
