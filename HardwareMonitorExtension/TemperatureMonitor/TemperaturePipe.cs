@@ -9,8 +9,8 @@ internal sealed record TemperatureMessage(DateTimeOffset SampledAt, TemperatureR
 /// <summary>Read-only IPC with bounded waits, payload size and sample age.</summary>
 internal static class TemperaturePipe
 {
-    internal const string Name = "HardwareMonitor.Temperatures.v1";
-    internal const string ServiceName = "HardwareMonitorTemperatures";
+    internal const string Name = "HardwareTemp.Temperatures.v1";
+    internal const string ServiceName = "HardwareTempTemperatures";
     internal const int MaximumBytes = 1048576;
 
     internal static TemperatureSnapshot? Read() => Read(out _);

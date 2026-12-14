@@ -1,0 +1,92 @@
+name: Publish HardwareTemp release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-2025
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.package.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+      - name: Locate Inno Setup
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ($env:ProgramFiles + ' (x86)') 'Inno Setup 6/ISCC.exe'
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'Inno Setup installation failed' }
+          }
+      - name: Build and verify release payload
+        id: package
+        shell: pwsh
+        run: |
+          ./build-inno-installer.ps1
+          [xml]$project = Get-Content HardwareMonitorExtension/HardwareMonitorExtension.csproj -Raw
+          $version = [version]($project.Project.PropertyGroup.AppxPackageVersion | Where-Object { $_ } | Select-Object -First 1)
+          $asset = "artifacts/InnoInstaller/HardwareTemp-Setup-$version-x64.exe"
+          if (-not (Test-Path -LiteralPath $asset -PathType Leaf)) { throw 'Expected release installer not found' }
+          "version=$version" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hardwaretemp-release-installer
+          path: artifacts/InnoInstaller/HardwareTemp-Setup-*-x64.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: hardwaretemp-release-installer
+          path: release
+      - name: Publish versioned release and checksum
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.0$ ]]
+          tag="v$VERSION"
+          asset="HardwareTemp-Setup-$VERSION-x64.exe"
+          cd release
+          test -f "$asset"
+          sha256sum "$asset" > "$asset.sha256"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists; refusing to overwrite it."
+            exit 1
+          fi
+          cat > notes.md <<'NOTES'
+          # HardwareTemp
+
+          Live CPU, GPU and storage temperatures in the Microsoft PowerToys Command Palette Dock.
+
+          ![HardwareTemp dock screenshot](https://raw.githubusercontent.com/ymg2006/HardwareTemp/main/hardwaretemp-dock.webp)
+
+          ## Windows x64 installer
+
+          Download the EXE, verify its SHA-256 using the accompanying checksum, and install with PowerToys Command Palette enabled. This release has a new MSIX package, publisher, COM class, installer ID, program directory and service. Uninstall the earlier HardwareMonitorExtension package and preview/upstream installer first. Existing preferences are not migrated automatically.
+
+          The Windows CI build verifies the signed MSIX payload and pinned PawnIO prerequisite. The outer EXE does not yet have a production Authenticode signature; it uses a development-signed MSIX and installs a local temperature service. Hardware testing of the renamed version is still outstanding. WinGet and the PowerToys Gallery listing are pending.
+
+          Source attribution and copyright notices are retained in the repository. The hardware driver comes from the official [PawnIO releases](https://github.com/namazso/PawnIO.Setup/releases); see the [PawnIO source and licensing](https://github.com/namazso/PawnIO).
+          NOTES
+          gh release create "$tag" "$asset" "$asset.sha256" --target "$GITHUB_SHA" --title "HardwareTemp $VERSION" --notes-file notes.md --latest

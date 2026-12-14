@@ -1,6 +1,6 @@
 # Public release using Inno Setup
 
-This fork uses **setup.iss** for the x64 installer, not the Advanced Installer project. The upstream project and existing package identity are retained for attribution and compatibility. The fork is currently a replacement, not a side-by-side installation of the upstream extension.
+This fork uses **setup.iss** for the x64 installer, not the Advanced Installer project. The upstream project is credited for attribution. HardwareTemp uses its own MSIX identity `HardwareTemp` and publisher `CN=HardwareTemp`. The development signing files are `cert/HardwareTemp.pfx` and `cert/HardwareTemp.cer`; the private key is ignored by Git. Uninstall the earlier preview or upstream package `HardwareMonitorExtension` before installing. The COM class, executable, temperature service (`HardwareTempTemperatures`), pipe and Inno setup identity are independent. The installer intentionally blocks older conflicting installations until removed; side-by-side operation is not supported. The Advanced Installer files are legacy and are not maintained for this MSIX identity.
 
 ## Build and validate
 
@@ -30,4 +30,4 @@ Use the generated package `ymg2006.HardwareTemp`; the existing upstream manifest
 
 ## PowerToys Command Palette Gallery
 
-After the new WinGet package is available, follow [Microsoft's gallery submission instructions](https://learn.microsoft.com/windows/powertoys/command-palette/extension-gallery). Use the fork's own name and WinGet identifier, public project URL, accurate description, and a suitable icon. Credit the upstream project and describe replacement-only compatibility until independent package and COM/service identities have been tested. Microsoft controls approval and listing; a GitHub release alone is not gallery registration.
+After the new WinGet package is available, follow [Microsoft's gallery submission instructions](https://learn.microsoft.com/windows/powertoys/command-palette/extension-gallery). Use the fork's own name and WinGet identifier, public project URL, accurate description, and a suitable icon. Credit the upstream project and describe replacement-only compatibility because the installer requires prior versions to be removed. Microsoft controls approval and listing; a GitHub release alone is not gallery registration.

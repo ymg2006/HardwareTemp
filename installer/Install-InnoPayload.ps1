@@ -6,15 +6,15 @@ param(
     [string]$PawnIOInstaller
 )
 $ErrorActionPreference = 'Stop'
-$expectedRoot = Join-Path $env:ProgramFiles 'HardwareMonitorTemperatures'
+$expectedRoot = Join-Path $env:ProgramFiles 'HardwareTemp'
 if ([IO.Path]::GetFullPath($InstallRoot).TrimEnd('\') -ne $expectedRoot) { throw 'Installation requires the fixed, protected Program Files directory.' }
-$serviceName = 'HardwareMonitorTemperatures'
-$serviceExe = Join-Path $expectedRoot 'TemperatureService\HardwareMonitor.TemperatureService.exe'
-$packageName = 'HardwareMonitorExtension'
-$publisher = 'CN=HardwareMonitor'
-$msix = Join-Path $expectedRoot 'HardwareMonitorExtension.msix'
-$cert = Join-Path $expectedRoot 'HardwareMonitor.cer'
-$uninstallKey = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{F29D43B2-4F87-4B9D-A1F6-AE34B12D6267}_is1'
+$serviceName = 'HardwareTempTemperatures'
+$serviceExe = Join-Path $expectedRoot 'TemperatureService\HardwareTemp.TemperatureService.exe'
+$packageName = 'HardwareTemp'
+$publisher = 'CN=HardwareTemp'
+$msix = Join-Path $expectedRoot 'HardwareTemp.msix'
+$cert = Join-Path $expectedRoot 'HardwareTemp.cer'
+$uninstallKey = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{25E8AA87-9E86-4135-A7D6-F6AF8FF2D24F}_is1'
 
 function Get-OwnedService {
     $existing = Get-CimInstance Win32_Service -Filter "Name='$serviceName'"
@@ -54,6 +54,13 @@ try {
             Assert-NotReparsePoint $expectedRoot
             Assert-NotReparsePoint (Split-Path -Parent $serviceExe)
             $existing = Get-OwnedService
+            # The previous preview/upstream package has another MSIX identity. Never remove other users' packages automatically.
+            if (Get-AppxPackage -AllUsers -Name 'HardwareMonitorExtension' | Where-Object Publisher -eq 'CN=HardwareMonitor') {
+                throw 'Remove the old HardwareMonitorExtension MSIX before installing HardwareTemp. The identity has changed.'
+            }
+            if ((Get-Service -Name 'HardwareMonitorTemperatures' -ErrorAction SilentlyContinue) -or (Test-Path -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{F29D43B2-4F87-4B9D-A1F6-AE34B12D6267}_is1')) {
+                throw 'Uninstall the earlier Hardware Monitor / HardwareTemp preview installer before installing the renamed service.'
+            }
             $ownInstall = Test-Path -LiteralPath $uninstallKey
             if (-not $ownInstall -and (Get-AppxPackage -AllUsers -Name $packageName)) {
                 throw 'An existing MSIX of Hardware Monitor was detected. Uninstall the other version before installing this fork.'
@@ -76,11 +83,15 @@ try {
             Assert-NotReparsePoint (Split-Path -Parent $serviceExe)
             if (-not (Test-Path -LiteralPath $serviceExe -PathType Leaf)) { throw 'The temperature service executable is missing.' }
             # This is the exact public certificate paired with the signed MSIX at build time.
+            $packageCertificate = [Security.Cryptography.X509Certificates.X509Certificate2]::new($cert)
+            try {
+                if ($packageCertificate.Subject -ne $publisher) { throw 'The packaged certificate does not match the HardwareTemp publisher.' }
+            } finally { $packageCertificate.Dispose() }
             Import-Certificate -FilePath $cert -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
             $created = $false
             try {
                 if (-not (Get-OwnedService)) {
-                    New-Service -Name $serviceName -BinaryPathName ('"' + $serviceExe + '"') -DisplayName 'Hardware Monitor Temperatures (ymg2006)' -StartupType Automatic -DependsOn 'PawnIO' | Out-Null
+                    New-Service -Name $serviceName -BinaryPathName ('"' + $serviceExe + '"') -DisplayName 'HardwareTemp Temperature Service' -StartupType Automatic -DependsOn 'PawnIO' | Out-Null
                     $created = $true
                 }
                 Start-Service -Name $serviceName
